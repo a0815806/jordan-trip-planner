@@ -1,9 +1,9 @@
 {
-  "name": "Jordan Trip Planner",
-  "short_name": "Jordan Trip",
+  "name": "約旦自駕｜我們的約旦手札",
+  "short_name": "約旦手札",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f6f3ed",
-  "theme_color": "#f6f3ed",
-  "icons": []
+  "background_color": "#f7f0e7",
+  "theme_color": "#f7f0e7",
+  "lang": "zh-Hant"
 }

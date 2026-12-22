@@ -1,42 +1,23 @@
-# Jordan Trip Planner
+# 約旦自駕｜行程管理預覽版
 
-## 目前版本
-- Google 登入（僅允許指定的兩個 Email）
-- Firestore 即時共同資料：行程、住宿、交通票券、地點、支出、待辦
-- 手機優先介面與基本 PWA 快取
-- 不使用 Google Maps API；地圖以使用者提供的 Google Maps 連結開啟
-- 不包含 Firebase Storage 上傳（先避免啟用可能要求 Blaze 的儲存服務）
+此版本依照你提供的網站畫面重整，保留暖米白、深棕與橘色編輯式旅行手札風格。旅程日期為 2027/2/4–2/14，共 11 個日曆日、10 晚。
 
-## Firebase 設定
-此版本已填入 Jordan 專案的 Web App 設定。Firebase Web API key 是前端識別設定，不是管理員私鑰。絕不可把 Service Account 私鑰放進前端。
+## 本次更新
+- 機票分成「去程」與「回程」兩個獨立區塊。
+- 每一程可建立多個航段，支援新增／移除轉機段。
+- 每段起飛與抵達時間均同時顯示約旦（Asia/Amman）、倫敦（Europe/London）、台灣（Asia/Taipei）的日期與當地時間；會依輸入的航段當地時區換算，並處理跨日與夏令時間。
+- 景點資料庫獨立管理；景點可加入簡介、Google Maps 網址、照片網址或從裝置選擇照片（單張 5 MB 以下）。
+- 每日行程從景點資料庫選取，不需重新手打景點名稱；可排序、移除，並自動產生當日 Summary。
+- 景點從某一天移除，不會刪除景點資料庫原始資料。
+- 提供 JSON 手動匯出／匯入備份。
 
-## 發布前必做
-1. Firebase Console → Authentication → Settings → Authorized domains，加入正式網站網域（例如 `YOURNAME.github.io`）。
-2. Firestore Rules 必須限制已驗證且 email_verified 的兩個帳號，並確保資料路徑與前端一致。
-3. 不要切換到 Blaze，不要啟用需要付費方案的服務。
-4. GitHub Pages 部署時，使用 HTTPS。
-5. 目前資料由 Firestore 線上同步；Service Worker 只快取網站外殼。首次登入、同步及離線讀取雲端資料仍需網路。請另行把重要 PDF/QR 票券下載到手機。
+## 儲存與隱私限制（重要）
+此版本**沒有登入、雲端同步或自動本機保存**。編輯內容只存在目前開啟的頁面工作階段；關閉或重新整理前，請先使用「下載資料備份」。匯入備份也只會載入當前工作階段。請勿在此預覽版輸入護照號碼、完整訂位代號、門鎖密碼等敏感資料。
 
-## 建議 Firestore Rules
-請在 Firebase Console → Firestore Database → Rules 使用下列規則（部署前核對專案與授權 Email）：
+照片若由裝置選取，會以資料網址放在目前頁面狀態與 JSON 備份內；請注意備份檔可能較大。
 
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function allowedUser() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email in [
-          'a0815806@gmail.com',
-          'lilisasahouse@gmail.com'
-        ];
-    }
-    match /tripData/{category}/items/{itemId} {
-      allow read, write: if allowedUser()
-        && category in ['itinerary','stays','transport','places','expenses','checklist'];
-    }
-  }
-}
-
-## 重要
-這是可連接 Firebase 的第一版起始專案，不是已上線網站。部署前需要完成授權網域與 Rules 檢查，並用兩個帳號分別測試。請勿將私人門鎖密碼放在公開文件或截圖中。
+## 尚未實作／不應誤認為已具備
+- 尚未接上私人帳號、媽媽與你之間的跨裝置共同編輯。
+- 地圖為示意區塊；導航會另開 Google Maps。
+- 航班時間依你輸入的機場當地日期、時間與時區計算；仍須以航空公司電子機票為準。
+- 幣別換算仍是原型內的概算匯率，不是即時匯率。
