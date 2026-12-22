@@ -24,15 +24,53 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;ba
  #checklistItems .item-row button{font-size:14px;padding:9px 12px}
 }
 
+
+.auth-gate{position:fixed;inset:0;z-index:1000;background:#21170cbb;display:flex;align-items:center;justify-content:center;padding:20px}
+.auth-gate.hidden{display:none}
+.auth-panel{width:min(480px,100%);background:var(--paper);border:1px solid var(--ink);padding:28px;box-shadow:0 15px 60px #0004}
+.auth-panel h2{font:700 28px "Noto Serif TC",serif;margin:0 0 10px}
+.auth-panel p{color:var(--muted);line-height:1.7}
+.auth-panel .auth-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.sync-status{font-size:12px;color:var(--muted);align-self:center}
+.viewer-note{border-left:3px solid var(--gold);padding:10px 14px;background:#fffaf2;margin:10px 0;color:var(--muted)}
+.vote-row{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.vote-row button{font-size:13px;padding:7px 10px}
+.vote-row button.selected{background:#f2dfca;border-color:var(--orange);font-weight:800}
+.vote-summary{font-size:13px;color:var(--muted);margin-top:8px}
+@media(max-width:650px){.auth-panel{padding:20px}.sync-status{width:100%}}
+
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="./firebase-config.js"></script>
 </head>
 <body>
+
+<div id="authGate" class="auth-gate">
+ <div class="auth-panel">
+  <div class="kicker">JORDAN TRIP PLANNER</div>
+  <h2 id="authGateTitle">登入約旦旅行手札</h2>
+  <p id="authGateText">請使用 Google 帳號登入。只有收到有效邀請連結或邀請碼並加入旅行空間的成員，才能查看約旦旅行資料。</p>
+  <div class="auth-actions">
+   <button class="primary" id="googleSignInBtn" onclick="signInWithGoogle()">使用 Google 登入</button>
+   <button id="gateSignOutBtn" class="hidden" onclick="signOut()">切換帳號</button>
+  </div>
+  <div id="inviteCodeArea" class="field" style="margin-top:18px">
+   <label for="inviteCodeInput">已登入後，也可以輸入邀請碼加入</label>
+   <input id="inviteCodeInput" autocomplete="off" placeholder="貼上管理員提供的邀請碼">
+   <button style="margin-top:8px" id="redeemInviteBtn" onclick="redeemInviteCode()" disabled>使用邀請碼</button>
+  </div>
+  <p id="authGateError" class="muted" role="status"></p>
+ </div>
+</div>
+
 <header class="top">
  <div class="rule"></div>
  <div class="hero"><div><div class="kicker">我們的約旦手札</div><h1>約旦自駕</h1><div class="sub">2/4 – 2/14，10 晚</div></div><div class="count"><small>距離出發</small><strong id="daysLeft">—</strong><small>天</small></div></div>
- <div class="meta"><div class="clocks"><div class="clock">台北 <b id="twTime">--:--</b></div><div class="clock">倫敦 <b id="ukTime">--:--</b></div><div class="clock">約旦 <b id="joTime">--:--</b></div></div><div class="actions"><label style="margin:0">金額換成 <select id="currency" style="width:auto;display:inline-block;padding:6px"><option>TWD</option><option>GBP</option><option>JOD</option><option>USD</option></select></label><button id="switchUser">現在是 Hena・切換媽媽</button><button id="settingsBtn">使用說明</button></div></div>
+ <div class="meta"><div class="clocks"><div class="clock">台北 <b id="twTime">--:--</b></div><div class="clock">倫敦 <b id="ukTime">--:--</b></div><div class="clock">約旦 <b id="joTime">--:--</b></div></div><div class="actions"><label style="margin:0">金額換成 <select id="currency" style="width:auto;display:inline-block;padding:6px"><option>TWD</option><option>GBP</option><option>JOD</option><option>USD</option></select></label><span id="authStatus" class="sync-status">尚未登入</span><button id="inviteBtn" class="hidden" onclick="createInvite()">邀請成員</button><button id="signOutBtn" class="hidden" onclick="signOut()">登出</button><button id="settingsBtn">使用說明</button></div></div>
  <nav class="tabs">
   <button class="tab active" data-page="route">▤ 路線</button><button class="tab" data-page="hotels">⌂ 住哪裡</button><button class="tab" data-page="cost">◎ 花費</button><button class="tab" data-page="tickets">⚑ 門票</button><button class="tab" data-page="flights">➤ 機票</button><button class="tab" data-page="checklist">☑ 出發前</button>
  </nav>
@@ -68,14 +106,63 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;ba
 <section class="page" id="checklist">
  <div class="section-head"><div><h2>出發前確認</h2><div class="smallline"></div></div><button onclick="addChecklist()">新增項目</button></div><div id="checklistItems"></div>
 </section>
-<div class="footer">我們的約旦手札 ・ 旅途中請先下載重要票券至手機。<br><span class="muted">此為互動預覽版，尚未啟用雲端同步或可靠的跨裝置保存。關閉或重新整理頁面前，請先匯出備份；請勿輸入護照、門鎖密碼等敏感資料。</span><div class="actions"><button onclick="exportData()">下載資料備份</button><label style="display:inline-block;margin:0"><input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)"><button onclick="document.getElementById('importFile').click()">匯入資料備份</button></label></div></div>
+<div class="footer">我們的約旦手札 ・ 旅途中請先下載重要票券至手機。<br><span class="muted">旅行資料透過 Firebase 同步給已加入的成員。重要票券仍建議另存至手機；請勿在此輸入護照號碼、門鎖密碼或其他不必要的高度敏感資料。</span><div class="actions"><button onclick="exportData()">下載資料備份</button><label style="display:inline-block;margin:0"><input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)"><button onclick="document.getElementById('importFile').click()">匯入資料備份</button></label></div></div>
 </main>
 <div class="modal-back" id="modal"><div class="modal"><h2 id="modalTitle"></h2><div id="modalBody"></div><div class="modal-foot"><button onclick="closeModal()">先不要</button><button class="primary" id="modalSave">存起來</button></div></div></div>
 <script>
 
-let state={user:'Hena',currency:'TWD',places:[{id:'airport-amm',name:'皇后阿莉亞機場',type:'機場',map:'',lat:'31.7226',lng:'35.9932',intro:'約旦主要國際機場。',img:''},{id:'amman',name:'安曼',type:'住宿',map:'',lat:'31.9539',lng:'35.9106',intro:'約旦首都。',img:''},{id:'dead-sea',name:'死海',type:'住宿',map:'',lat:'31.5590',lng:'35.4732',intro:'死海區域代表座標；請依實際飯店位置調整。',img:''},{id:'petra',name:'佩特拉（瓦迪穆薩）',type:'住宿',map:'',lat:'30.3285',lng:'35.4444',intro:'佩特拉／瓦迪穆薩代表座標；請依實際住宿位置調整。',img:''},{id:'wadi-rum',name:'瓦地倫',type:'住宿',map:'',lat:'29.5765',lng:'35.4194',intro:'瓦地倫遊客中心附近代表座標；沙漠營地可能需要另外設定。',img:''},{id:'aqaba',name:'亞喀巴',type:'住宿',map:'',lat:'29.5321',lng:'35.0063',intro:'約旦南部港口城市。',img:''}],days:Array.from({length:11},(_,i)=>({date:`2/${i+4}`,stops:i===0?['airport-amm','amman']:[],hotel:'安曼',note:''})),hotels:[],tickets:[],flights:[],bookings:[],expenses:[],checklist:['護照與入境文件','駕照／國際駕照','租車確認與保險','住宿訂單','旅遊保險','網卡／eSIM','下載離線地圖','信用卡與現金','重要票券下載至手機']};
-// 本預覽不宣稱本機或雲端自動保存；資料只存在目前頁面工作階段，可手動匯出 JSON 備份。
-function save(){render()}
+const defaultState={user:'Hena',currency:'TWD',places:[{id:'airport-amm',name:'皇后阿莉亞機場',type:'機場',map:'',lat:'31.7226',lng:'35.9932',intro:'約旦主要國際機場。',img:''},{id:'amman',name:'安曼',type:'住宿',map:'',lat:'31.9539',lng:'35.9106',intro:'約旦首都。',img:''},{id:'dead-sea',name:'死海',type:'住宿',map:'',lat:'31.5590',lng:'35.4732',intro:'死海區域代表座標；請依實際飯店位置調整。',img:''},{id:'petra',name:'佩特拉（瓦迪穆薩）',type:'住宿',map:'',lat:'30.3285',lng:'35.4444',intro:'佩特拉／瓦迪穆薩代表座標；請依實際住宿位置調整。',img:''},{id:'wadi-rum',name:'瓦地倫',type:'住宿',map:'',lat:'29.5765',lng:'35.4194',intro:'瓦地倫遊客中心附近代表座標；沙漠營地可能需要另外設定。',img:''},{id:'aqaba',name:'亞喀巴',type:'住宿',map:'',lat:'29.5321',lng:'35.0063',intro:'約旦南部港口城市。',img:''}],days:Array.from({length:11},(_,i)=>({date:`2/${i+4}`,stops:i===0?['airport-amm','amman']:[],hotel:'安曼',note:''})),hotels:[],tickets:[],flights:[],bookings:[],expenses:[],checklist:['護照與入境文件','駕照／國際駕照','租車確認與保險','住宿訂單','旅遊保險','網卡／eSIM','下載離線地圖','信用卡與現金','重要票券下載至手機']};
+let state=cloneState(defaultState);
+// Firebase cloud save replaces the old session-only preview behavior.不宣稱本機或雲端自動保存；資料只存在目前頁面工作階段，可手動匯出 JSON 備份。
+
+let currentUser=null, currentRole=null, tripUnsub=null, votesUnsub=null, saveTimer=null;
+let lastRemoteState=null, hotelVotesByHotel={}, isApplyingRemote=false;
+const OWNER_EMAIL='a0815806@gmail.com';
+const TRIP_ID='jordan-2027';
+const tripRef=()=>firebase.firestore().collection('trips').doc(TRIP_ID);
+const membersRef=()=>tripRef().collection('members');
+const invitesRef=()=>tripRef().collection('invites');
+const votesRef=()=>tripRef().collection('hotelVotes');
+function updateSyncStatus(message){const el=document.getElementById('authStatus');if(el)el.textContent=message}
+function cloneState(x){return JSON.parse(JSON.stringify(x))}
+function normalizeState(x){const base=cloneState(defaultState);const merged={...base,...(x||{})};['places','days','hotels','tickets','flights','bookings','expenses','checklist'].forEach(k=>{if(!Array.isArray(merged[k]))merged[k]=base[k]});return merged}
+function showAuthGate(title,text,error=''){document.getElementById('authGateTitle').textContent=title;document.getElementById('authGateText').textContent=text;document.getElementById('authGateError').textContent=error;document.getElementById('authGate').classList.remove('hidden');document.getElementById('gateSignOutBtn').classList.toggle('hidden',!currentUser);document.getElementById('googleSignInBtn').classList.toggle('hidden',!!currentUser);document.getElementById('redeemInviteBtn').disabled=!currentUser}
+function hideAuthGate(){document.getElementById('authGate').classList.add('hidden')}
+function isOwner(){return currentRole==='owner'}
+function isMember(){return currentRole==='owner'||currentRole==='viewer'}
+function applyRoleUI(){
+ const ownerOnly=/openPlaceModal|editPlace\(|editDay\(|moveDayStop\(|removeDayStop\(|openHotelModal|chooseHotel\(|editHotel\(|openExpenseModal|quickExpense\(|removeExpense\(|openTicketModal|assignTicket\(|removeTicket\(|openFlightModal|editFlight\(|deleteFlight\(|openBookingModal|addChecklist\(|copyDay\(|dayModal(?:Add|Move|Remove)\(/;
+ document.querySelectorAll('button[onclick]').forEach(b=>{if(ownerOnly.test(b.getAttribute('onclick')||'')){b.classList.toggle('hidden',!isOwner())}});
+ const importLabel=document.querySelector('label:has(#importFile)');if(importLabel)importLabel.classList.toggle('hidden',!isOwner());
+ const addChecklistBtn=document.querySelector('#checklist .section-head button');if(addChecklistBtn)addChecklistBtn.classList.toggle('hidden',!isOwner());
+ document.getElementById('inviteBtn').classList.toggle('hidden',!isOwner());
+ document.getElementById('signOutBtn').classList.toggle('hidden',!currentUser);
+ document.body.classList.toggle('viewer-mode',currentRole==='viewer');
+}
+function save(){
+ if(isApplyingRemote){render();return}
+ if(!isOwner()){
+   if(lastRemoteState)state=cloneState(lastRemoteState);
+   render();
+   alert('目前帳號只有檢視及投票權限，不能修改旅行資料。');
+   return;
+ }
+ render();
+ if(!currentUser)return;
+ clearTimeout(saveTimer);
+ updateSyncStatus('正在同步…');
+ saveTimer=setTimeout(async()=>{
+   try{
+     const payload=JSON.stringify(state);
+     const bytes=new Blob([payload]).size;
+     if(bytes>850000){updateSyncStatus('同步失敗：資料太大');alert('目前旅行資料超過 Firestore 單文件安全容量。請將景點照片改用網路圖片網址，避免把大型圖片直接嵌入資料。');return}
+     await tripRef().set({title:'約旦自駕 2027',state:JSON.parse(payload),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid},{merge:true});
+     lastRemoteState=cloneState(state);
+     updateSyncStatus('已同步');
+   }catch(err){console.error(err);updateSyncStatus('同步失敗');alert('資料同步失敗：'+(err.message||'請檢查網路及 Firebase Rules。'))}
+ },300);
+}
+
 function money(n){let c=state.currency||'TWD';let sym={TWD:'NT$',GBP:'£',JOD:'JOD ',USD:'US$'}[c]||c+' ';return sym+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:0})}
 function mapsUrl(p){if(p.map)return p.map;return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.name)}
 function routeUrl(day){let names=day.stops||[];if(!names.length)return 'https://www.google.com/maps';let pts=names.map(n=>placeById(n)).filter(Boolean);if(!pts.length)return 'https://www.google.com/maps';let origin=pts[0].name,dest=pts[pts.length-1].name,way=pts.slice(1,-1).map(p=>p.name).join('|');return 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(dest)+(way?'&waypoints='+encodeURIComponent(way):'')+'&travelmode=driving'}
@@ -93,25 +180,49 @@ function swapDistancePoints(){let a=document.getElementById('fromPlace'),b=docum
 function openDistanceInMaps(){let a=state.places.find(p=>p.id===val('fromPlace')),b=state.places.find(p=>p.id===val('toPlace'));if(!a||!b){alert('請先選擇起點及終點。');return}let origin=validCoords(a)?`${a.lat},${a.lng}`:a.name,dest=validCoords(b)?`${b.lat},${b.lng}`:b.name;window.open('https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(dest)+'&travelmode=driving','_blank')}
 
 function render(){document.getElementById('currency').value=state.currency;document.getElementById('daysLeft').textContent=Math.max(0,Math.ceil((new Date('2027-02-04T00:00:00')-new Date())/86400000));let now=new Date();document.getElementById('twTime').textContent=now.toLocaleTimeString('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit'});document.getElementById('ukTime').textContent=now.toLocaleTimeString('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit'});document.getElementById('joTime').textContent=now.toLocaleTimeString('en-GB',{timeZone:'Asia/Amman',hour:'2-digit',minute:'2-digit'});
-renderDays();renderPlaces();populateDistanceSelects();renderHotels();renderCost();renderTickets();renderFlights();renderChecklist();renderMap()}
+renderDays();renderPlaces();populateDistanceSelects();renderHotels();renderCost();renderTickets();renderFlights();renderChecklist();renderMap();applyRoleUI()}
 function placeById(id){return state.places.find(p=>p.id===id)||state.places.find(p=>p.name===id)||{id,name:String(id),type:'景點',intro:''}}
 function renderDays(){let el=document.getElementById('days');el.innerHTML=state.days.map((d,i)=>{let stops=(d.stops||[]).map((id,j)=>placeById(id));let summary=stops.map(p=>p.name).join(' → ');return `<article class="day"><div class="day-head"><div><div class="day-label">DAY</div><div class="day-num">${i+1}</div><b>${esc(d.date||'')}</b><div><span class="tag">住 ${esc(d.hotel||'未設定')}</span></div></div><div><div class="muted">當日行程 Summary</div><div class="day-summary">${summary?esc(summary):'尚未安排景點。可按「編輯這一天」從景點資料庫加入。'}</div><div class="stops">${stops.map((p,j)=>`<div class="stop ${p.type==='機場'?'airport':''}">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}" style="max-width:180px;max-height:110px;object-fit:cover;margin:0 0 8px">`:''}<h4>${j+1}. ${esc(p.name)}</h4><p>${esc(p.intro||'尚未新增景點簡介。')}</p><div class="actions"><button onclick="viewPlace('${esc(p.id)}')">景點資訊</button><button onclick="window.open(mapsUrl(${JSON.stringify(p)}),'_blank')">看地圖</button><button onclick="moveDayStop(${i},${j},-1)" ${j===0?'disabled':''}>↑</button><button onclick="moveDayStop(${i},${j},1)" ${j===stops.length-1?'disabled':''}>↓</button><button onclick="removeDayStop(${i},'${esc(p.id)}')">從當天移除</button></div></div>`).join('')||'<p class="muted">這一天還沒有安排景點。</p>'}</div><div class="actions"><button class="primary" onclick="editDay(${i})">編輯這一天／選景點</button><button onclick="window.open(routeUrl(state.days['+i+']),'_blank')">Google 地圖路線</button><button onclick="copyDay(${i})">複製這一天</button></div><p class="muted">${esc(d.note||'')}</p></div></div></article>`}).join('')}
 function renderPlaces(){let el=document.getElementById('places');el.innerHTML=state.places.map(p=>`<article class="place-card"><div>${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}">`:'<div class="no-photo">尚未加入照片</div>'}</div><div><h4>${esc(p.name)} <span class="tag">${esc(p.type||'景點')}</span></h4><div class="place-summary">${esc(p.intro||'尚未新增景點簡介。可編輯並加入照片、介紹與地圖。')}</div><div class="actions"><button onclick="viewPlace('${esc(p.id)}')">查看資料</button><button onclick="editPlace('${esc(p.id)}')">編輯資料</button><button onclick="window.open(mapsUrl(${JSON.stringify(p)}),'_blank')">Google Maps</button></div></div></article>`).join('')||'<div class="empty">景點資料庫目前是空的。</div>'}
 function moveDayStop(dayIndex,stopIndex,delta){let a=state.days[dayIndex].stops;let next=stopIndex+delta;if(next<0||next>=a.length)return;[a[stopIndex],a[next]]=[a[next],a[stopIndex]];save()}
 function removeDayStop(dayIndex,id){state.days[dayIndex].stops=state.days[dayIndex].stops.filter(x=>x!==id);save()}
+
 function renderHotels(){
  const filters=['大家推薦','評價高','房間比較大','很安靜','離景點近','景觀好','乾淨／較新','CP值高','有早餐','有泳池'];
  document.getElementById('hotelFilters').innerHTML=filters.map(t=>`<span class="chip">${t} ${state.hotels.filter(h=>(h.tags||[]).includes(t)).length}</span>`).join('');
- document.getElementById('hotelChoices').innerHTML=state.hotels.map(h=>`<span class="tag">${esc(h.city)}: ${h.choice?'已選':'還沒選'}</span>`).join('')||'尚未加入候選飯店';
+ document.getElementById('hotelChoices').innerHTML=state.hotels.map(h=>`<span class="tag">${esc(h.city)}: ${h.choice?'已由管理員選定':'尚未定案'}</span>`).join('')||'尚未加入候選飯店';
  document.getElementById('hotelsList').innerHTML=['安曼','死海','佩特拉（瓦迪穆薩）','瓦地倫','亞喀巴'].map(city=>{
   const hs=state.hotels.filter(h=>h.city===city);
   const cards=hs.map(h=>{
    const mapLink=h.map||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(h.name));
-   return `<article class="hotel"><div class="photo">${esc(h.photoName||'飯店照片／截圖')}</div><div><h3>${esc(h.name)}</h3><div class="price">${esc(h.currency||'TWD')} ${Number(h.price||0).toLocaleString()}</div><p class="muted">${h.nights||0} 晚估算：${money(convert(h.price,h.currency)*(h.nights||0))}</p><p>${esc(h.rating||'')}　${esc(h.location||'')}</p>${(h.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}<p>${esc(h.note||'')}</p><div class="actions">${h.booking?`<button onclick="window.open('${esc(h.booking)}','_blank')">看訂房頁面</button>`:''}<button onclick="window.open('${esc(mapLink)}','_blank')">地圖</button><button onclick="chooseHotel('${esc(h.id)}')">${h.choice?'已選定':'就訂這間'}</button><button onclick="commentHotel('${esc(h.id)}')">留言</button><button onclick="editHotel('${esc(h.id)}')">改一下</button></div><p class="muted">媽媽留言：${esc(h.comment||'尚無留言')}</p></div></article>`;
+   const votes=hotelVotesByHotel[h.id]||[];
+   const own=votes.find(v=>currentUser&&v.uid===currentUser.uid);
+   const voteText={like:'❤️ 喜歡',neutral:'🤔 普通',dislike:'👎 不喜歡'};
+   const voteSummary=votes.map(v=>`${esc(v.displayName||'成員')}：${voteText[v.choice]||'尚未投票'}${v.note?'（'+esc(v.note)+'）':''}`).join(' ・ ')||'尚無成員投票';
+   const voteControls=isMember()?`<div class="vote-row"><button class="${own?.choice==='like'?'selected':''}" onclick="submitHotelVote('${esc(h.id)}','like')">❤️ 喜歡</button><button class="${own?.choice==='neutral'?'selected':''}" onclick="submitHotelVote('${esc(h.id)}','neutral')">🤔 普通</button><button class="${own?.choice==='dislike'?'selected':''}" onclick="submitHotelVote('${esc(h.id)}','dislike')">👎 不喜歡</button><button onclick="commentHotel('${esc(h.id)}')">補充意見</button></div>`:'';
+   const ownerControls=isOwner()?`<button onclick="chooseHotel('${esc(h.id)}')">${h.choice?'已選定':'正式選這間'}</button><button onclick="editHotel('${esc(h.id)}')">改一下</button>`:'';
+   return `<article class="hotel"><div class="photo">${esc(h.photoName||'飯店照片／截圖')}</div><div><h3>${esc(h.name)}</h3><div class="price">${esc(h.currency||'TWD')} ${Number(h.price||0).toLocaleString()}</div><p class="muted">${h.nights||0} 晚估算：${money(convert(h.price,h.currency)*(h.nights||0))}</p><p>${esc(h.rating||'')}　${esc(h.location||'')}</p>${(h.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}<p>${esc(h.note||'')}</p><div class="actions">${h.booking?`<button onclick="window.open('${esc(h.booking)}','_blank')">看訂房頁面</button>`:''}<button onclick="window.open('${esc(mapLink)}','_blank')">地圖</button>${ownerControls}</div>${voteControls}<p class="vote-summary">成員意見：${voteSummary}</p></div></article>`;
   }).join('');
   return `<div class="section-head"><h2>${city}</h2><span class="tag">${hs.length} 間候選</span></div>${cards}`;
  }).join('');
 }
+async function submitHotelVote(hotelId,choice){
+ if(!isMember()||!currentUser)return;
+ try{
+   const id=hotelId+'__'+currentUser.uid;
+   const existing=hotelVotesByHotel[hotelId]?.find(v=>v.uid===currentUser.uid);
+   await votesRef().doc(id).set({hotelId,uid:currentUser.uid,displayName:currentUser.displayName||currentUser.email.split('@')[0],choice,note:existing?.note||'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   updateSyncStatus('投票已同步');
+ }catch(err){console.error(err);alert('投票失敗：'+err.message)}
+}
+function commentHotel(id){
+ if(!isMember())return;
+ const existing=hotelVotesByHotel[id]?.find(v=>v.uid===currentUser.uid);
+ const note=prompt('留下這間飯店的補充意見',existing?.note||'');
+ if(note===null)return;
+ submitHotelVote(id,existing?.choice||'neutral').then(()=>votesRef().doc(id+'__'+currentUser.uid).set({note,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}));
+}
+
 function convert(v,c){let rates={TWD:1,GBP:41,JOD:45,USD:32};return Number(v||0)*(rates[c]||1)/(rates[state.currency]||1)}
 function renderCost(){let sum=state.expenses.reduce((a,e)=>a+convert(e.amount,e.currency),0),hotel=state.hotels.filter(h=>h.choice).reduce((a,h)=>a+convert(h.price,h.currency)*(h.nights||0),0);sum+=hotel;document.getElementById('totalCost').textContent=money(sum);document.getElementById('costCurrency').textContent=state.currency;document.getElementById('perPerson').textContent='每人約 '+money(sum/2)+'（2 人）';let un=state.hotels.filter(h=>!h.choice);let low=un.length?Math.min(...un.map(h=>convert(h.price,h.currency)*(h.nights||0))):0,high=un.length?Math.max(...un.map(h=>convert(h.price,h.currency)*(h.nights||0))):0;document.getElementById('hotelEstimate').textContent=un.length?`尚有 ${un.length} 間候選飯店未選定；單間候選價格估算約 ${money(low)}–${money(high)}。請確認每晚價格與住宿晚數。`:'尚未加入候選飯店。';document.getElementById('hotelCostRows').innerHTML=['安曼','死海','佩特拉（瓦迪穆薩）','瓦地倫','亞喀巴'].map(c=>{let hs=state.hotels.filter(h=>h.city===c),chosen=hs.find(h=>h.choice);let nights=hs.reduce((a,h)=>a+Number(h.nights||0),0);return `<tr><td>${c}</td><td>${nights||'—'}</td><td>${chosen?chosen.name:hs.length?'還沒選（候選 '+hs.length+' 間）':'還沒選'}</td><td>${chosen?money(convert(chosen.price,chosen.currency)*chosen.nights):'—'}</td></tr>`}).join('');document.getElementById('quickExpenses').innerHTML=['租車','油資','餐飲','簽證／Jordan Pass','旅遊保險','網卡／eSIM'].map(t=>`<button class="chip" onclick="quickExpense('${t}')">${t}</button>`).join('');document.getElementById('expenses').innerHTML=state.expenses.map((e,i)=>`<div class="item-row"><span>${e.name} · ${e.date||''}</span><b>${e.currency} ${e.amount}</b><button onclick="removeExpense(${i})">刪除</button></div>`).join('')}
 function renderTickets(){document.getElementById('ticketsList').innerHTML=state.tickets.length?state.tickets.map((t,i)=>`<div class="flight-card"><h3>${t.name}</h3><p>${t.day||'尚未指派日期'} · ${t.status||'未購買'} · ${t.price?money(convert(t.price,t.currency)):''}</p><p>${t.note||''}</p>${t.file?`<a href="${t.file}" target="_blank">開啟附件</a>`:''}<div class="actions"><button onclick="assignTicket(${i})">指派到行程日期</button><button onclick="removeTicket(${i})">刪除</button></div></div>`).join(''):'<div class="empty">還沒有門票。買好的票把 QR code 截圖或 PDF 放進來；還沒買的，先記下在哪買、怎麼買。</div>'}
@@ -122,11 +233,11 @@ function timeTriplet(local,zone){let dt=wallTimeToUTC(local,zone);if(!dt)return 
 function connectionSummary(previous,next){let a=wallTimeToUTC(previous.arrive,previous.arriveZone||'Asia/Amman'),b=wallTimeToUTC(next.depart,next.departZone||'Europe/London');if(!a||!b)return '轉機時間：請補齊前段抵達與下一段起飛時間';let mins=Math.round((b-a)/60000);if(mins<0)return '⚠ 下一段起飛時間早於前段抵達時間，請檢查日期、時間與時區。';return `轉機時間：約 ${Math.floor(mins/60)} 小時 ${mins%60} 分鐘（依兩段航班當地時區換算）`}
 function renderFlights(){let journey=(type)=>state.flights.filter(f=>f.journey===type).map((f,fi)=>`<article class="flight-card"><div class="journey-label">${type==='outbound'?'去程':'回程'} · ${esc(f.person||'旅客')}</div><h3>${esc(f.from||'出發地')} → ${esc(f.to||'目的地')}　${esc(f.flightNo||'')}</h3><p>訂位代號：<b>${esc(f.ref||'未填')}</b>　<span class="tag">${esc(f.status||'待確認')}</span></p>${(f.legs||[]).map((l,i)=>`<div class="leg-box"><h4>第 ${i+1} 段｜${esc(l.from||'出發機場')} → ${esc(l.to||'抵達機場')}</h4><p><b>起飛 · ${esc(l.departZone||'Europe/London')}當地時間</b></p>${timeTriplet(l.depart,l.departZone||'Europe/London')}<p><b>抵達 · ${esc(l.arriveZone||'Asia/Amman')}當地時間</b></p>${timeTriplet(l.arrive,l.arriveZone||'Asia/Amman')}${i<(f.legs||[]).length-1?`<p class="notice"><b>${connectionSummary(l,f.legs[i+1])}</b><br>請再核對轉機機場、是否需重新托運行李及轉機簽證要求。</p>`:''}</div>`).join('')}<p>${esc(f.note||'')}</p>${f.file?`<p><a href="${esc(f.file)}" target="_blank" rel="noopener">電子機票／附件</a></p>`:''}<div class="actions"><button onclick="editFlight('${esc(f.id)}')">編輯航程</button><button onclick="deleteFlight('${esc(f.id)}')">刪除</button></div></article>`).join('')||'<div class="empty">尚未加入此方向的航班。</div>';document.getElementById('outboundFlights').innerHTML=journey('outbound');document.getElementById('returnFlights').innerHTML=journey('return');let arrivals=state.flights.filter(f=>f.journey==='outbound').flatMap(f=>(f.legs||[]).slice(-1).map(l=>({person:f.person,to:f.to,arrive:l.arrive,zone:l.arriveZone||'Asia/Amman'})));document.getElementById('arrivalTimes').innerHTML=arrivals.length?arrivals.map(a=>`<p><b>${esc(a.person)} · ${esc(a.to||'約旦')}</b></p>${timeTriplet(a.arrive,a.zone)}`).join(''):'請先新增去程航班';document.getElementById('bookings').innerHTML=state.bookings.map(b=>`<div class="item-row">${esc(b.name)}　${esc(b.ref||'')} <button onclick="window.open('${esc(b.url||'#')}','_blank')">查看</button></div>`).join('')||'<div class="empty">租車確認信、飯店訂單、旅遊保險可以放在這裡。</div>'}
 function renderChecklist(){document.getElementById('checklistItems').innerHTML=state.checklist.map((c,i)=>`<div class="item-row"><label style="margin:0;color:var(--ink)"><input type="checkbox" style="width:auto;margin-right:10px" ${c.done?'checked':''} onchange="state.checklist[${i}].done=this.checked;save()"> ${typeof c==='string'?c:c.name}</label><button onclick="state.checklist.splice(${i},1);save()">移除</button></div>`).join('')}
-function openModal(title,html,saveFn){document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=html;document.getElementById('modalSave').onclick=saveFn;document.getElementById('modal').classList.add('show')}
+function openModal(title,html,saveFn){if(!isOwner()){alert('只有管理員可以編輯旅行資料。');return}document.getElementById('modalTitle').textContent=title;document.getElementById('modalBody').innerHTML=html;document.getElementById('modalSave').onclick=saveFn;document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
 function val(id){return document.getElementById(id)?.value||''}
 function openPlaceModal(){openModal('新增景點／地點',`<div class="field"><label>景點名稱</label><input id="pname" required></div><div class="grid2"><div class="field"><label>類型</label><select id="ptype"><option>景點</option><option>住宿</option><option>機場</option><option>餐廳</option><option>購物</option><option>自然景觀</option></select></div><div class="field"><label>Google Maps 網址</label><input id="pmap" placeholder="https://maps.google.com/..."></div></div><div class="grid2"><div class="field"><label>緯度 Latitude</label><input id="plat" type="number" step="any" placeholder="31.9539"></div><div class="field"><label>經度 Longitude</label><input id="plng" type="number" step="any" placeholder="35.9106"></div></div><small class="muted">Google Maps 可複製座標；地圖標記及距離估算需要緯度、經度。</small><div class="field"><label>景點簡介／特色</label><textarea id="pintro" placeholder="例如：參觀重點、建議停留時間、注意事項……"></textarea></div><div class="field"><label>照片網址（可選）</label><input id="pimg" placeholder="https://..."></div><div class="field"><label>或從裝置選擇照片</label><input id="pimagefile" type="file" accept="image/*" onchange="readPlaceImage(this)"><small class="muted">照片只會暫存在目前頁面；下載 JSON 備份時會一併帶入。</small></div>`,()=>{if(!val('pname').trim())return;state.places.push({id:'p-'+Date.now(),name:val('pname').trim(),type:val('ptype'),map:val('pmap'),lat:val('plat'),lng:val('plng'),intro:val('pintro'),img:val('pimg')});save();closeModal()})}
-function readPlaceImage(input){let file=input.files&&input.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('請選擇圖片檔案');return}if(file.size>5*1024*1024){alert('照片請控制在 5 MB 以下，避免備份檔過大。');return}let reader=new FileReader();reader.onload=()=>{let field=document.getElementById('pimg');if(field)field.value=reader.result};reader.readAsDataURL(file)}
+function readPlaceImage(input){let file=input.files&&input.files[0];if(!file)return;if(!file.type.startsWith('image/')){alert('請選擇圖片檔案');return}if(file.size>5*1024*1024){alert('照片請控制在 5 MB 以下。');return}let reader=new FileReader();reader.onload=()=>{let img=new Image();img.onload=()=>{let scale=Math.min(1,1000/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);let data=canvas.toDataURL('image/jpeg',0.68);if(data.length>260000){alert('壓縮後圖片仍太大，建議改用網路圖片網址，以免超過 Firestore 單文件容量。');return}let field=document.getElementById('pimg');if(field)field.value=data};img.src=reader.result};reader.readAsDataURL(file)}
 function editPlace(id){let p=state.places.find(x=>x.id===id||x.name===id);if(!p)return;openModal('編輯景點資料',`<div class="field"><label>名稱</label><input id="pname" value="${esc(p.name)}"></div><div class="grid2"><div class="field"><label>類型</label><select id="ptype">${['景點','住宿','機場','餐廳','購物','自然景觀'].map(t=>`<option ${p.type===t?'selected':''}>${t}</option>`).join('')}</select></div><div class="field"><label>Google Maps 網址</label><input id="pmap" value="${esc(p.map||'')}"></div></div><div class="grid2"><div class="field"><label>緯度 Latitude</label><input id="plat" type="number" step="any" value="${esc(p.lat||'')}"></div><div class="field"><label>經度 Longitude</label><input id="plng" type="number" step="any" value="${esc(p.lng||'')}"></div></div><small class="muted">Google Maps 可複製座標。</small><div class="field"><label>景點簡介／特色</label><textarea id="pintro">${esc(p.intro||'')}</textarea></div><div class="field"><label>照片網址（可選）</label><input id="pimg" value="${esc(p.img||'')}" placeholder="https://..."></div><div class="field"><label>或從裝置選擇照片</label><input id="pimagefile" type="file" accept="image/*" onchange="readPlaceImage(this)"><small class="muted">照片只會暫存在目前頁面；下載 JSON 備份時會一併帶入。</small></div>`,()=>{p.name=val('pname').trim();p.type=val('ptype');p.map=val('pmap');p.lat=val('plat');p.lng=val('plng');p.intro=val('pintro');p.img=val('pimg');save();closeModal()})}
 function viewPlace(id){let p=state.places.find(x=>x.id===id||x.name===id)||{};openModal(p.name||'景點資訊',`${p.img?`<img src="${esc(p.img)}" alt="${esc(p.name)}" style="width:100%;max-height:300px;object-fit:cover">`:''}<p>${esc(p.intro||'尚未新增景點簡介。')}</p><p class="muted">類型：${esc(p.type||'景點')}</p><p><a target="_blank" rel="noopener" href="${esc(mapsUrl(p))}">在 Google Maps 查看</a></p>`,closeModal)}
 function editDay(i){let d=state.days[i];let opts=state.places.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.type||'景點')}</option>`).join('');let selected=(d.stops||[]).map((id,j)=>{let p=placeById(id);return `<div class="day-stop-row"><span class="tag">${j+1}</span><span class="stop-name">${esc(p.name)}</span><button type="button" onclick="dayModalMove(${i},${j},-1)">↑</button><button type="button" onclick="dayModalMove(${i},${j},1)">↓</button><button type="button" onclick="dayModalRemove(${i},'${esc(p.id)}')">移除</button></div>`}).join('');openModal(`Day ${i+1} · ${d.date}`,`<div class="field"><label>今晚住宿</label><select id="dhotel">${state.places.filter(p=>p.type==='住宿').map(p=>`<option ${d.hotel===p.name?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div><div class="field"><label>從景點資料庫選擇加入</label><div class="grid2"><select id="dadd">${opts}</select><button type="button" onclick="dayModalAdd(${i})">＋ 加入景點</button></div><p class="muted">加入後會顯示在下方清單，可用上下鍵排序。每日行程不再接受手動輸入景點名稱。</p></div><div class="field"><label>當天景點順序</label><div id="dayModalStops">${selected||'<p class="muted">尚未選擇景點。</p>'}</div></div><div class="field"><label>當日備註／Summary</label><textarea id="dnote">${esc(d.note||'')}</textarea></div>`,()=>{d.hotel=val('dhotel');d.note=val('dnote');save();closeModal()})}
@@ -159,10 +270,137 @@ function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));if(b.dataset.page==='route'&&jordanMap)setTimeout(()=>jordanMap.invalidateSize(),120)}));
 document.getElementById('currency').addEventListener('change',e=>{state.currency=e.target.value;save()});
-document.getElementById('switchUser').onclick=()=>{state.user=state.user==='Hena'?'媽媽':'Hena';document.getElementById('switchUser').textContent='現在是 '+state.user+'・切換另一人';save()};
-document.getElementById('settingsBtn').onclick=()=>openModal('使用說明',`<p>這是目前的互動預覽版，沒有登入、雲端同步或自動保存。</p><p>請定期使用頁尾「下載資料備份」，並將 JSON 備份放在你信任的位置。匯入備份只會載入目前頁面工作階段。</p><p>請勿在此預覽版放入護照號碼、完整訂位代號、門鎖密碼等敏感資料。</p>`,closeModal);
+
+document.getElementById('settingsBtn').onclick=()=>openModal('使用說明',`<p>使用 Google 帳號登入。只有持有有效邀請連結的成員可以加入這趟旅行。</p><p>管理員可以編輯旅行資料及發出邀請；受邀成員可以查看資料及提交自己的飯店投票。</p><p>資料會同步到 Firebase。仍建議定期使用「下載資料備份」保留一份離線備份。請勿輸入護照號碼、門鎖密碼等高度敏感資料。</p>`,closeModal);
+
+function friendlyAuthError(err){
+ const map={'auth/popup-closed-by-user':'你已關閉 Google 登入視窗。','auth/unauthorized-domain':'此網站網域尚未加入 Firebase Authentication 的授權網域。','permission-denied':'Firestore 權限規則拒絕了這項操作。','unavailable':'目前無法連線到 Firebase，請檢查網路。'};
+ return map[err.code]||err.message||'未知錯誤';
+}
+async function signInWithGoogle(){
+ try{
+  const provider=new firebase.auth.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  await firebase.auth().signInWithPopup(provider);
+ }catch(err){
+  if(err.code==='auth/popup-blocked'){await firebase.auth().signInWithRedirect(new firebase.auth.GoogleAuthProvider());return}
+  document.getElementById('authGateError').textContent=friendlyAuthError(err);
+ }
+}
+async function signOut(){try{if(tripUnsub)tripUnsub();if(votesUnsub)votesUnsub();await firebase.auth().signOut();currentRole=null;currentUser=null;showAuthGate('登入約旦旅行手札','請使用 Google 帳號登入。只有收到有效邀請連結或邀請碼並加入旅行空間的成員，才能查看約旦旅行資料。')}catch(err){alert(friendlyAuthError(err))}}
+async function sha256Hex(text){
+ const bytes=new TextEncoder().encode(text);
+ const hash=await crypto.subtle.digest('SHA-256',bytes);
+ return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function randomInviteToken(){
+ const bytes=new Uint8Array(32);crypto.getRandomValues(bytes);
+ return [...bytes].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function createInvite(){
+ if(!isOwner())return;
+ try{
+  const raw=randomInviteToken(),hash=await sha256Hex(raw);
+  await invitesRef().doc(hash).set({createdBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp(),expiresAt:firebase.firestore.Timestamp.fromDate(new Date(Date.now()+7*24*60*60*1000)),used:false,usedBy:null});
+  const url=new URL(location.href);url.searchParams.set('invite',raw);
+  const link=url.toString();
+  openModal('邀請成員',`<p>邀請連結及邀請碼都只能使用一次，7 天後過期。請只傳給你要加入這趟旅行的人。</p><div class="field"><label>邀請連結</label><input id="inviteLinkOutput" readonly value="${esc(link)}"><button type="button" onclick="copyInviteValue('inviteLinkOutput')">複製邀請連結</button></div><div class="field"><label>手動邀請碼</label><input id="inviteCodeOutput" readonly value="${raw}"><button type="button" onclick="copyInviteValue('inviteCodeOutput')">複製邀請碼</button></div>`,()=>closeModal());
+  document.getElementById('modalSave').textContent='完成';
+ }catch(err){console.error(err);alert('建立邀請失敗：'+friendlyAuthError(err))}
+}
+async function copyInviteValue(id){
+ const el=document.getElementById(id);if(!el)return;
+ try{await navigator.clipboard.writeText(el.value);alert('已複製。')}
+ catch{el.select();alert('請使用複製功能複製選取的文字。')}
+}
+async function redeemInviteCode(){
+ if(!currentUser){alert('請先使用 Google 登入。');return}
+ const code=(document.getElementById('inviteCodeInput').value||'').trim();
+ if(!/^[a-f0-9]{64}$/i.test(code)){document.getElementById('authGateError').textContent='邀請碼格式不正確，請確認是否完整複製。';return}
+ try{
+  await redeemInvite(code,currentUser);
+  await enterTrip(currentUser);
+ }catch(err){document.getElementById('authGateError').textContent=friendlyAuthError(err)}
+}
+
+async function redeemInvite(rawToken,user){
+ const hash=await sha256Hex(rawToken), inviteRef=invitesRef().doc(hash), memberRef=membersRef().doc(user.uid);
+ await firebase.firestore().runTransaction(async tx=>{
+  const inv=await tx.get(inviteRef);
+  if(!inv.exists)throw new Error('邀請連結不存在或已失效。');
+  const d=inv.data();
+  if(d.used||!d.expiresAt||d.expiresAt.toDate()<=new Date())throw new Error('邀請連結已使用或已過期。');
+  tx.set(memberRef,{uid:user.uid,displayName:user.displayName||user.email.split('@')[0],role:'viewer',active:true,inviteId:hash,joinedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  tx.update(inviteRef,{used:true,usedBy:user.uid,usedAt:firebase.firestore.FieldValue.serverTimestamp()});
+ });
+ const url=new URL(location.href);url.searchParams.delete('invite');history.replaceState({},'',url.pathname+url.search+url.hash);
+}
+async function ensureOwner(user){
+ const ref=tripRef(),member=membersRef().doc(user.uid);
+ await firebase.firestore().runTransaction(async tx=>{
+  const tripSnap=await tx.get(ref),memberSnap=await tx.get(member);
+  if(!tripSnap.exists)tx.set(ref,{title:'約旦自駕 2027',state:cloneState(state),createdBy:user.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:user.uid});
+  if(!memberSnap.exists)tx.set(member,{uid:user.uid,displayName:user.displayName||'管理員',role:'owner',active:true,joinedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  else if(memberSnap.data().role!=='owner')tx.set(member,{uid:user.uid,displayName:user.displayName||'管理員',role:'owner',active:true},{merge:true});
+ });
+}
+async function enterTrip(user){
+ currentUser=user;
+ updateSyncStatus('確認旅行權限…');
+ if((user.email||'').toLowerCase()===OWNER_EMAIL){
+  await ensureOwner(user);currentRole='owner';
+ }else{
+  let memberSnap=await membersRef().doc(user.uid).get();
+  if(!memberSnap.exists){
+   const token=new URL(location.href).searchParams.get('invite');
+   if(!token){currentRole=null;showAuthGate('尚未加入這趟旅行','這個 Google 帳號尚未加入「約旦自駕」。請向管理員索取有效邀請連結。','你已登入：'+user.email);return}
+   try{await redeemInvite(token,user);memberSnap=await membersRef().doc(user.uid).get()}
+   catch(err){currentRole=null;showAuthGate('邀請無法使用','請向管理員索取新的邀請連結。',friendlyAuthError(err));return}
+  }
+  if(!memberSnap.exists||memberSnap.data().active!==true||memberSnap.data().role!=='viewer'){
+   currentRole=null;showAuthGate('沒有旅行存取權','此帳號目前沒有這趟旅行的有效成員權限。','請聯絡管理員。');return;
+  }
+  currentRole='viewer';
+ }
+ if(tripUnsub)tripUnsub();if(votesUnsub)votesUnsub();
+ hideAuthGate();
+ document.getElementById('authStatus').textContent=(currentRole==='owner'?'管理員':'檢視／投票者')+' · '+(user.displayName||user.email);
+ document.getElementById('signOutBtn').classList.remove('hidden');
+ document.getElementById('inviteBtn').classList.toggle('hidden',!isOwner());
+ tripUnsub=tripRef().onSnapshot(doc=>{
+  if(!doc.exists){updateSyncStatus('找不到旅行資料');return}
+  const data=doc.data();
+  if(data.state){
+   isApplyingRemote=true;state=normalizeState(data.state);lastRemoteState=cloneState(state);render();isApplyingRemote=false;
+   updateSyncStatus('已同步 · '+(isOwner()?'管理員':'檢視／投票者'));
+  }
+ },err=>{console.error(err);updateSyncStatus('讀取失敗：'+friendlyAuthError(err))});
+ votesUnsub=votesRef().onSnapshot(snap=>{
+  hotelVotesByHotel={};
+  snap.forEach(doc=>{const v=doc.data();(hotelVotesByHotel[v.hotelId]??=[]).push(v)});
+  renderHotels();
+ },err=>console.error('Vote listener',err));
+ render();
+ applyRoleUI();
+}
+function initFirebaseApp(){
+ try{
+  if(!window.firebaseConfig||!firebaseConfig.apiKey||firebaseConfig.apiKey.includes('YOUR_'))throw new Error('firebase-config.js 尚未設定。');
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+  firebase.auth().onAuthStateChanged(async user=>{
+   if(!user){currentUser=null;currentRole=null;showAuthGate('登入約旦旅行手札','請使用 Google 帳號登入。只有收到有效邀請連結或邀請碼並加入旅行空間的成員，才能查看約旦旅行資料。');return}
+   try{await enterTrip(user)}catch(err){console.error(err);showAuthGate('無法載入旅行資料','登入成功，但無法完成旅行資料載入。',friendlyAuthError(err))}
+  });
+ }catch(err){console.error(err);showAuthGate('Firebase 設定尚未完成','網站已載入，但 Firebase 初始化失敗。請檢查 firebase-config.js。',err.message)}
+}
+document.getElementById('currency').addEventListener('change',e=>{state.currency=e.target.value;if(isOwner())save();else render()});
+document.getElementById('settingsBtn').onclick=()=>openModal('使用說明',`<p>使用 Google 帳號登入。只有持有有效邀請連結的成員可以加入這趟旅行。</p><p>管理員可以編輯旅行資料及發出邀請；受邀成員可以查看資料及提交自己的飯店投票。</p><p>資料會同步到 Firebase。仍建議定期使用「下載資料備份」保留一份離線備份。請勿輸入護照號碼、門鎖密碼等高度敏感資料。</p>`,closeModal);
 render();
+initFirebaseApp();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
+
 
 </script>
 </body></html>

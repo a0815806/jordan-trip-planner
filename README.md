@@ -1,10 +1,47 @@
-# Jordan Trip Planner v4.3
+# Jordan Trip Planner v5 — Firebase collaboration build
 
-本版以 v4.2 地圖正常版本為基礎，只調整「出發前確認」清單的字體與點選尺寸：
-- 清單文字放大至 18px（手機 17px）
-- 核取方框放大，方便觸控
-- 移除按鈕字體與間距略為放大
-- 其他頁面、地圖底圖、景點、航班與行程功能維持 v4.2
-- Service Worker cache version bumped to v4-3
+## Included files
+- `index.html`: existing v4.3 planner UI with Google sign-in, role-aware UI, cloud state sync and hotel voting.
+- `firebase-config.js`: public Firebase Web App config for `jordan-98dfe`.
+- `firestore.rules`: paste into Firebase Console → Firestore Database → Rules, then Publish.
+- `manifest.webmanifest`
+- `service-worker.js`
+- `README.md`
 
-部署：解壓縮後，將四個檔案直接上傳至 GitHub Repository 的 main branch 根目錄並覆蓋舊版。
+## Existing Firebase project
+This build reuses the existing Firebase project `jordan-98dfe` and its registered Web App. It does not create a new Firebase project or require Firebase Hosting.
+
+## Before deploying
+1. From the currently published v4.3 site, use “下載資料備份” and keep the JSON file safe. The old site is session-only; its in-memory edits will not automatically migrate.
+2. In Firebase Console → Firestore Database → Rules, replace the old email allow-list rules with the contents of `firestore.rules`, then Publish.
+3. Confirm Authentication → Sign-in method → Google is enabled.
+4. Confirm Authentication → Settings → Authorized domains includes `a0815806.github.io`.
+5. Keep the Firebase project on Spark. Do not upgrade to Blaze for this build.
+
+## GitHub Pages deployment
+Upload all five runtime/site files (`index.html`, `firebase-config.js`, `manifest.webmanifest`, `service-worker.js`, `README.md`) to the repository root on `main`. `firestore.rules` is a separate Firebase Console file; it does not need to be uploaded to GitHub for the app to run, but keep it with your project backup.
+
+## Roles and behavior
+- Owner account is identified by the verified email `a0815806@gmail.com`.
+- Any Google account can sign in, but non-owner users need an unused invitation URL.
+- Invitations can be shared as a URL or entered manually as a code. They expire after 7 days and are single-use. They are redeemed in a Firestore transaction; the raw token is not stored in Firestore (only its SHA-256 hash is used as the document ID).
+- Invited members are `viewer`: they can read the trip and submit/update only their own hotel vote; they cannot edit trip state.
+- Owner can edit trip state, create invites, and confirm a hotel.
+- Hotel votes are stored separately in `hotelVotes` documents.
+
+## Important limitations
+- The trip planner state is stored in one Firestore document (`trips/jordan-2027`). Firestore documents have a 1 MiB maximum. The app warns before saving if the serialized state exceeds 850 KB. Use image URLs where possible; local images are compressed before being embedded.
+- Firebase Storage uploads are not implemented. Attachments remain URL fields / JSON export only.
+- Do not store passport numbers, door codes, payment card details, or other highly sensitive secrets.
+- Firebase Spark has quotas and service limits. This app does not auto-upgrade the project; if quota is exceeded, writes/reads may be throttled or denied until quota resets.
+- This package has not been authenticated against your live Firebase project from this environment. The local code and rules require a live-console setup and real account testing before treating production access as verified.
+
+## Suggested acceptance tests
+1. Owner Google login creates the trip document and owner membership if this is the first run.
+2. Owner creates an invite; raw invite URL is copied and expires in 7 days.
+3. A second Google account redeems the invite once and receives viewer membership.
+4. The second account can read the trip and vote for a hotel.
+5. The second account cannot modify the trip document, member roles, invites, or another member's vote.
+6. A second redemption attempt fails.
+7. A signed-in user without an invite cannot read trip data.
+8. Both devices show the same state and hotel votes after snapshots update.
