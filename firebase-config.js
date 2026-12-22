@@ -1,7 +1,7 @@
 // Firebase Web App configuration for project jordan-98dfe.
 // These browser config values are public identifiers; Firestore Security Rules protect the data.
 window.firebaseConfig = {
-  apiKey: "AIzaSyCuYg7YcyX9WqbzeWlNczDKb_fD4KDlXx8",
+  apiKey: "AIzaSyA8QIRfFased48tGC5QBT1beiX6lyDAnS0",
   authDomain: "jordan-98dfe.firebaseapp.com",
   projectId: "jordan-98dfe",
   storageBucket: "jordan-98dfe.firebasestorage.app",
