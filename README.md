@@ -45,3 +45,7 @@ Upload all five runtime/site files (`index.html`, `firebase-config.js`, `manifes
 6. A second redemption attempt fails.
 7. A signed-in user without an invite cannot read trip data.
 8. Both devices show the same state and hotel votes after snapshots update.
+
+
+## Map-link compatibility fix
+Daily place-map, daily Google route, and place-library map links use standard anchor navigation rather than JavaScript popup windows. The two-point distance route navigates in the current tab to avoid popup blockers.
