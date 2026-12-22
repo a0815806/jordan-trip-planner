@@ -1,0 +1,9 @@
+{
+  "name": "Jordan Trip Planner",
+  "short_name": "Jordan Trip",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ed",
+  "theme_color": "#f6f3ed",
+  "icons": []
+}

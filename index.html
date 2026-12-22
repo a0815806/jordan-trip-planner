@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ed">
+<meta name="description" content="Jordan Trip Planner — 私人共同旅行管理工具">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Jordan Trip Planner</title>
+<style>
+:root{--bg:#f6f3ed;--paper:#fffdf9;--ink:#252820;--muted:#77796f;--green:#586b55;--line:#e8e3d9;--gold:#c49a55}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Noto Sans TC",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 15px;background:var(--green);color:white;font-weight:650}
+button.secondary{background:#eeeae1;color:var(--ink)}button.danger{background:#a4483e}
+header{padding:18px 18px 14px;max-width:1050px;margin:auto}
+.hero{height:210px;border-radius:22px;background:linear-gradient(120deg,#485847,#9c9a78);display:flex;align-items:end;padding:22px;color:white;overflow:hidden}
+.hero small{opacity:.85;letter-spacing:.12em}.hero h1{font-size:30px;margin:5px 0 0}
+main{max-width:1050px;margin:auto;padding:0 18px 100px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}
+#status{font-size:12px;color:var(--muted)}
+nav{display:flex;gap:7px;overflow:auto;padding:5px 0 14px;position:sticky;top:0;background:var(--bg);z-index:3}
+nav button{white-space:nowrap;background:#e9e5dc;color:#45483f;padding:9px 13px}nav button.active{background:var(--green);color:white}
+.panel{display:none}.panel.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 7px}.muted{color:var(--muted);font-size:13px}
+.stat{font-size:24px;font-weight:750}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item{padding:12px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}
+form{display:grid;gap:10px;margin-top:12px}label{font-size:13px;color:var(--muted)}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}
+textarea{min-height:78px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+a{color:var(--green);overflow-wrap:anywhere}
+#login{max-width:520px;margin:35px auto}
+#login .card{text-align:center;padding:28px}
+.hidden{display:none!important}
+.badge{display:inline-block;background:#eeeae1;border-radius:99px;padding:3px 9px;font-size:12px;color:#56594f}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(min-width:700px){.hero{height:270px}.hero h1{font-size:40px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="hero"><div><small>TRAVEL TOGETHER · 2026—2027</small><h1>Jordan Trip Planner</h1><div>One trip, one shared space.</div></div></div>
+ <div class="topline"><div id="status">尚未登入</div><div class="row"><button id="loginBtn">使用 Google 登入</button><button id="logoutBtn" class="secondary hidden">登出</button></div></div>
+</header>
+<main>
+<section id="login" class="card">
+ <h2>一起管理這趟旅程</h2><p class="muted">請使用已獲授權的 Google 帳號登入。只有設定中的兩個帳號可以讀取與編輯共同資料。</p>
+ <button id="loginBtn2">使用 Google 登入</button>
+ <p id="loginError" class="muted"></p>
+</section>
+<div id="app" class="hidden">
+<nav>
+<button class="active" data-tab="home">總覽</button><button data-tab="itinerary">每日行程</button><button data-tab="stays">住宿</button><button data-tab="transport">交通票券</button><button data-tab="places">地點</button><button data-tab="expenses">支出</button><button data-tab="checklist">清單</button>
+</nav>
+<section id="home" class="panel active">
+ <div class="grid">
+  <div class="card"><div class="muted">旅程日期</div><div class="stat">30 Dec — 9 Jan</div><div class="muted">2026 / 2027 · 2 位旅客</div></div>
+  <div class="card"><div class="muted">目前記錄</div><div class="stat" id="recordCount">0</div><div class="muted">所有分類的共同資料</div></div>
+  <div class="card"><div class="muted">旅程提醒</div><p>重要票券請先下載到手機；本網站會快取介面，但首次登入及同步仍需要網路。</p></div>
+ </div>
+ <div class="card"><h3>旅程路線</h3><p>Madrid → Seville → Granada → Málaga</p><p class="muted">城市與日期可在每日行程中補充、修改。</p></div>
+ <div class="card"><h3>快速新增</h3><div class="row"><button onclick="showTab('itinerary')">新增行程</button><button class="secondary" onclick="showTab('stays')">新增住宿</button><button class="secondary" onclick="showTab('transport')">新增票券</button></div></div>
+</section>
+<section id="itinerary" class="panel"><div class="card"><h2>每日行程</h2><form data-kind="itinerary"><div class="formgrid"><div><label>日期</label><input name="date" type="date" required></div><div><label>城市</label><input name="city" placeholder="Madrid" required></div></div><label>活動 / 地點</label><input name="title" required placeholder="景點、餐廳或活動"><label>時間與備註</label><textarea name="notes" placeholder="預約時間、地址、注意事項"></textarea><label>Google Maps 連結</label><input name="url" type="url" placeholder="https://maps.google.com/..."><button>儲存行程</button></form></div><div id="list-itinerary"></div></section>
+<section id="stays" class="panel"><div class="card"><h2>住宿資料</h2><p class="muted">門鎖密碼等敏感資訊只會在登入後顯示。請勿把登入中的裝置交給他人使用。</p><form data-kind="stays"><label>住宿名稱</label><input name="title" required><div class="formgrid"><div><label>入住日期</label><input name="checkin" type="date"></div><div><label>退房日期</label><input name="checkout" type="date"></div></div><label>地址</label><textarea name="address"></textarea><div class="formgrid"><div><label>入住時間</label><input name="time" placeholder="15:00"></div><div><label>門鎖 / 入住指示</label><input name="access" placeholder="密碼與步驟"></div></div><label>Wi-Fi / 聯絡方式 / 備註</label><textarea name="notes"></textarea><button>儲存住宿</button></form></div><div id="list-stays"></div></section>
+<section id="transport" class="panel"><div class="card"><h2>交通與票券</h2><p class="muted">目前先記錄訂位資料與安全的檔案連結。請另外把 PDF / QR Code 下載到手機；雲端附件上傳尚未啟用。</p><form data-kind="transport"><label>票券名稱</label><input name="title" required placeholder="火車 / 航班 / 巴士"><div class="formgrid"><div><label>日期時間</label><input name="date" type="datetime-local"></div><div><label>訂位代碼</label><input name="reference"></div></div><label>出發 / 抵達</label><input name="route" placeholder="出發地 → 目的地"><label>票券檔案連結（可選）</label><input name="url" type="url" placeholder="雲端檔案連結"><label>備註</label><textarea name="notes"></textarea><button>儲存票券</button></form></div><div id="list-transport"></div></section>
+<section id="places" class="panel"><div class="card"><h2>收藏地點</h2><form data-kind="places"><label>地點名稱</label><input name="title" required><label>城市 / 分類</label><input name="city" placeholder="Madrid · 景點 / 餐廳"><label>Google Maps 連結</label><input name="url" type="url" placeholder="https://maps.google.com/..."><label>備註</label><textarea name="notes"></textarea><button>儲存地點</button></form><p class="muted">也可以貼上既有 Google Maps 清單的分享連結。</p></div><div id="list-places"></div></section>
+<section id="expenses" class="panel"><div class="card"><h2>共同支出</h2><form data-kind="expenses"><label>項目</label><input name="title" required><div class="formgrid"><div><label>金額</label><input name="amount" type="number" step="0.01" required></div><div><label>幣別</label><select name="currency"><option>EUR</option><option>GBP</option><option>USD</option></select></div></div><div class="formgrid"><div><label>付款人</label><select name="payer"><option>我</option><option>媽媽</option></select></div><div><label>日期</label><input name="date" type="date"></div></div><label>備註</label><input name="notes"><button>新增支出</button></form></div><div class="card"><div class="muted">支出合計（依幣別分開）</div><div id="expenseTotals"></div></div><div id="list-expenses"></div></section>
+<section id="checklist" class="panel"><div class="card"><h2>出發清單</h2><form data-kind="checklist"><label>待辦事項</label><input name="title" required placeholder="例如：確認護照、下載車票"><button>新增待辦</button></form></div><div id="list-checklist"></div></section>
+</div>
+<footer>Jordan Trip Planner · 私人旅行資料 · 請定期備份重要票券至手機</footer>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyA8QIRfFased48tGC5QBT1beiX6lyDAnS0",
+ authDomain: "jordan-98dfe.firebaseapp.com",
+ projectId: "jordan-98dfe",
+ storageBucket: "jordan-98dfe.firebasestorage.app",
+ messagingSenderId: "400407988064",
+ appId: "1:400407988064:web:b37d31c8d024f2a3b2c005",
+ measurementId: "G-ZJCWN8BF4K"
+};
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const allowed = ["a0815806@gmail.com","lilisasahouse@gmail.com"];
+const login = async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){document.querySelector("#loginError").textContent="登入失敗："+e.message}};
+document.querySelector("#loginBtn").onclick=login; document.querySelector("#loginBtn2").onclick=login;
+document.querySelector("#logoutBtn").onclick=()=>signOut(auth);
+let unsub=[];
+onAuthStateChanged(auth,user=>{
+ unsub.forEach(fn=>fn());unsub=[];
+ if(user && allowed.includes((user.email||"").toLowerCase()) && user.emailVerified){
+  document.querySelector("#login").classList.add("hidden");document.querySelector("#app").classList.remove("hidden");
+  document.querySelector("#status").textContent="已登入："+user.email;document.querySelector("#loginBtn").classList.add("hidden");document.querySelector("#logoutBtn").classList.remove("hidden");
+  loadData();
+ }else{
+  if(user) signOut(auth);
+  document.querySelector("#login").classList.remove("hidden");document.querySelector("#app").classList.add("hidden");
+  document.querySelector("#status").textContent="尚未登入或帳號未獲授權";document.querySelector("#loginBtn").classList.remove("hidden");document.querySelector("#logoutBtn").classList.add("hidden");
+ }
+});
+const kinds=["itinerary","stays","transport","places","expenses","checklist"];
+const labels={itinerary:"每日行程",stays:"住宿",transport:"交通 / 票券",places:"地點",expenses:"支出",checklist:"待辦"};
+let records={}; kinds.forEach(k=>records[k]=[]);
+function loadData(){
+ kinds.forEach(k=>{
+  const q=query(collection(db,"tripData",k,"items"),orderBy("createdAt","desc"));
+  const stop=onSnapshot(q,snap=>{
+   records[k]=snap.docs.map(d=>({id:d.id,...d.data()}));render(k);
+   document.querySelector("#recordCount").textContent=kinds.reduce((n,x)=>n+records[x].length,0);
+  },err=>{console.error(err);document.querySelector("#status").textContent="資料讀取失敗，請檢查 Firestore Rules";});
+  unsub.push(stop);
+ });
+}
+function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(k){
+ const target=document.querySelector("#list-"+k);if(!target)return;
+ target.innerHTML=records[k].map(r=>`<div class="card item"><div class="row" style="justify-content:space-between"><h3>${esc(r.title||"未命名")}</h3><button class="danger" data-delete="${k}:${r.id}">刪除</button></div><div>${Object.entries(r).filter(([key,v])=>!["id","title","createdAt"].includes(key)&&v).map(([key,v])=>`<p><span class="muted">${esc(key)}：</span>${/^https?:\/\//.test(String(v))?`<a href="${esc(v)}" target="_blank" rel="noopener">開啟連結</a>`:esc(v)}</p>`).join("")}</div></div>`).join("")||`<div class="card muted">尚無${labels[k]}資料。</div>`;
+ if(k==="expenses"){
+  const totals={};records[k].forEach(r=>{totals[r.currency]=(totals[r.currency]||0)+Number(r.amount||0)});
+  document.querySelector("#expenseTotals").innerHTML=Object.entries(totals).map(([c,v])=>`<div class="stat">${c} ${v.toFixed(2)}</div>`).join("")||"尚無支出";
+ }
+}
+document.addEventListener("submit",async e=>{
+ const form=e.target.closest("form[data-kind]");if(!form)return;e.preventDefault();
+ const k=form.dataset.kind, data=Object.fromEntries(new FormData(form).entries());
+ try{await addDoc(collection(db,"tripData",k,"items"),{...data,createdAt:serverTimestamp(),createdBy:auth.currentUser.email});form.reset();}
+ catch(err){alert("儲存失敗："+err.message);}
+});
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-delete]");if(!b)return;
+ const [k,id]=b.dataset.delete.split(":");if(confirm("確定刪除這筆資料？"))try{await deleteDoc(doc(db,"tripData",k,"items",id))}catch(err){alert("刪除失敗："+err.message)}
+});
+function showTab(k){document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===k));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===k));}
+window.showTab=showTab;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+</script>
+</body></html>
