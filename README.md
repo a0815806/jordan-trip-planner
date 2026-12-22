@@ -49,3 +49,7 @@ Upload all five runtime/site files (`index.html`, `firebase-config.js`, `manifes
 
 ## Map-link compatibility fix
 Daily place-map, daily Google route, and place-library map links use standard anchor navigation rather than JavaScript popup windows. The two-point distance route navigates in the current tab to avoid popup blockers.
+
+
+## Daily Google Maps driving route (v6)
+The daily route link reads the selected day's `stops` array in its saved order, resolves each stop against the place library, prefers exact latitude/longitude when available, and builds a Google Maps Directions URL with the first stop as origin, the last stop as destination, and all intermediate stops as ordered waypoints. The route link opens in the current tab to avoid popup/new-tab blockers. Google Maps itself may impose waypoint limits depending on device/browser; keep a day to a practical number of stops.

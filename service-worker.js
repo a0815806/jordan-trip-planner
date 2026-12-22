@@ -1,4 +1,4 @@
-const CACHE = 'jordan-planner-shell-v5-firebase';
+const CACHE = 'jordan-planner-shell-v6-routefix';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './firebase-config.js'];
 
 self.addEventListener('install', event => {
