@@ -11,7 +11,7 @@
 :root{--paper:#f7f0e7;--paper2:#efe5d7;--ink:#2e2118;--muted:#78685a;--line:#cdbda8;--orange:#e96d18;--orange2:#a94d0b;--green:#65785f;--white:#fffdf9;--gold:#8b6a16}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans TC",sans-serif;font-size:15px}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:transparent;border:1px solid var(--ink);padding:9px 14px;border-radius:3px;font-weight:600}button.primary{background:var(--orange);border-color:var(--orange);color:#21160f}button:hover{filter:brightness(.96)}input,select,textarea{width:100%;background:var(--white);border:1px solid var(--line);padding:12px;border-radius:2px;min-width:0}textarea{min-height:90px;resize:vertical}label{display:block;color:var(--muted);font-weight:600;margin:0 0 7px}.field{margin:0 0 16px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.top{padding:18px 24px 0;max-width:1500px;margin:auto}.rule{height:4px;border-top:3px double var(--ink);border-bottom:1px solid var(--ink)}
-.kicker{letter-spacing:.22em;color:var(--orange2);font-weight:700;margin-top:24px}.hero{display:flex;justify-content:space-between;align-items:center;gap:20px}.hero h1{font-family:"Noto Serif TC",serif;font-size:clamp(42px,6vw,72px);line-height:1.12;margin:8px 0}.sub{color:var(--muted);font-size:17px}.count{border:3px double var(--orange2);border-radius:50%;width:112px;height:112px;display:grid;place-content:center;text-align:center;color:var(--orange2);transform:rotate(5deg);flex-shrink:0}.count strong{font:700 36px Georgia}.meta{display:flex;justify-content:space-between;gap:16px;align-items:center;margin:22px 0 14px;flex-wrap:wrap}.clocks{display:flex;gap:24px;flex-wrap:wrap}.clock b{font-size:20px;margin-left:6px}.tabs{display:flex;gap:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);overflow:auto;white-space:nowrap}.tab{border:0;border-radius:0;padding:16px 18px;color:var(--muted);border-bottom:3px solid transparent}.tab.active{color:var(--ink);border-bottom-color:var(--orange)}main{max-width:1500px;margin:auto;padding:20px 24px 60px}.page{display:none}.page.active{display:block}.section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--ink);padding:12px 0;margin:16px 0}.section-head h2,.section-title{font:700 28px "Noto Serif TC",serif;margin:0}.section-title{font-size:25px}.smallline{width:42px;height:3px;background:var(--orange);margin-top:8px}.route-layout{display:grid;grid-template-columns:minmax(280px,34%) 1fr;gap:30px}.map-card{border:1px solid var(--ink);padding:12px;background:#fffdf9;align-self:start;position:sticky;top:12px}.map-placeholder{height:680px;background:#f1e7d9;position:relative;overflow:hidden;border:1px solid var(--line);color:var(--muted)}#jordanMap{height:100%;width:100%;z-index:1}.map-controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.map-controls button.active{background:var(--orange);color:#21170c}.map-status{font-size:12px;color:var(--muted);margin-top:8px}.map-pin{width:16px;height:16px;border-radius:50%;border:2px solid white;box-shadow:0 1px 5px #0008}.map-pin.stay{background:#d97706}.map-pin.airport{background:#30251d}.map-pin.other{background:#fff;border-color:#d97706}.legend{display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);margin-top:10px}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--orange);margin-right:6px}.dot.hollow{background:transparent;border:2px solid var(--orange)}.dot.dark{background:var(--ink)}.panel{border-top:1px solid var(--line);padding:18px 0}.panel h3{font:700 22px "Noto Serif TC",serif;margin:8px 0 16px}.day{border-top:1px solid var(--line);padding:24px 0}.day-head{display:grid;grid-template-columns:130px 1fr;gap:16px}.day-num{color:var(--orange2);font:700 48px Georgia}.day-label{color:var(--muted);letter-spacing:.16em;font-size:12px}.stops{margin:10px 0 0 145px;border-left:1px dashed var(--line);padding-left:18px}.stop{padding:0 0 18px;position:relative}.stop:before{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:var(--orange);left:-24px;top:5px}.stop.airport:before{background:var(--ink)}.stop h4{font:700 20px "Noto Serif TC",serif;margin:0 0 5px}.stop p{margin:4px 0;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.muted{color:var(--muted)}.tag{display:inline-block;border:1px solid var(--line);padding:4px 8px;color:var(--muted);font-size:12px;margin:3px}.dashed{border:1px dashed var(--muted);padding:36px;text-align:center;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.hotel{display:grid;grid-template-columns:42% 1fr;gap:18px;padding:20px 0;border-top:1px dashed var(--line)}.hotel:nth-child(even){direction:rtl}.hotel:nth-child(even)>*{direction:ltr}.photo{background:var(--paper2);min-height:210px;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line);text-align:center;padding:10px}.hotel h3{font:700 24px "Noto Serif TC",serif;margin:0 0 10px}.price{font:700 30px Georgia}.chip{border:1px dashed var(--muted);padding:7px 10px;display:inline-block;margin:4px 4px 4px 0;color:var(--muted)}.summary{font:700 56px Georgia;margin:6px 0}.notice{border-left:3px solid var(--gold);padding:10px 16px;color:var(--gold);margin:18px 0}.table{width:100%;border-collapse:collapse;margin:15px 0}.table th,.table td{text-align:left;padding:13px 10px;border-bottom:1px dashed var(--line)}.table th{border-bottom:1px solid var(--ink);color:var(--muted)}.empty{border:1px dashed var(--muted);padding:38px;text-align:center;color:var(--muted);margin:16px 0}.modal-back{display:none;position:fixed;inset:0;background:#21170c99;z-index:10;align-items:center;justify-content:center;padding:18px}.modal-back.show{display:flex}.modal{background:var(--paper);border:1px solid var(--ink);width:min(760px,100%);max-height:92vh;overflow:auto;padding:24px}.modal h2{font:700 28px "Noto Serif TC",serif;margin:0 0 18px}.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}.item-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:12px 0}.flight-card{border:1px solid var(--ink);background:var(--white);padding:18px;margin:12px 0}.flight-card h3{font:700 23px Georgia;margin:0 0 12px}.footer{border-top:3px double var(--ink);padding:20px 0;color:var(--muted);margin-top:40px}.hidden{display:none!important}
+.kicker{letter-spacing:.22em;color:var(--orange2);font-weight:700;margin-top:24px}.hero{display:flex;justify-content:space-between;align-items:center;gap:20px}.hero h1{font-family:"Noto Serif TC",serif;font-size:clamp(42px,6vw,72px);line-height:1.12;margin:8px 0}.sub{color:var(--muted);font-size:17px}.count{border:3px double var(--orange2);border-radius:50%;width:112px;height:112px;display:grid;place-content:center;text-align:center;color:var(--orange2);transform:rotate(5deg);flex-shrink:0}.count strong{font:700 36px Georgia}.meta{display:flex;justify-content:space-between;gap:16px;align-items:center;margin:22px 0 14px;flex-wrap:wrap}.clocks{display:flex;gap:24px;flex-wrap:wrap}.clock b{font-size:20px;margin-left:6px}.tabs{display:flex;gap:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);overflow:auto;white-space:nowrap}.tab{border:0;border-radius:0;padding:16px 18px;color:var(--muted);border-bottom:3px solid transparent}.tab.active{color:var(--ink);border-bottom-color:var(--orange)}main{max-width:1500px;margin:auto;padding:20px 24px 60px}.page{display:none}.page.active{display:block}.section-head{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--ink);padding:12px 0;margin:16px 0}.section-head h2,.section-title{font:700 28px "Noto Serif TC",serif;margin:0}.section-title{font-size:25px}.smallline{width:42px;height:3px;background:var(--orange);margin-top:8px}.route-layout{display:grid;grid-template-columns:minmax(280px,34%) 1fr;gap:30px}.map-card{border:1px solid var(--ink);padding:12px;background:#fffdf9;align-self:start;position:sticky;top:12px}.map-placeholder{height:680px;background:#f1e7d9;position:relative;overflow:hidden;border:1px solid var(--line);color:var(--muted)}#jordanMap{height:100%;width:100%;z-index:1}.map-controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.map-controls button.active{background:var(--orange);color:#21170c}.map-status{font-size:12px;color:var(--muted);margin-top:8px}.map-pin{width:16px;height:16px;border-radius:50%;border:2px solid white;box-shadow:0 1px 5px #0008}.map-pin.stay{background:#d97706}.map-pin.airport{background:#30251d}.map-pin.other{background:#fff;border-color:#d97706}.legend{display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);margin-top:10px}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--orange);margin-right:6px}.dot.hollow{background:transparent;border:2px solid var(--orange)}.dot.dark{background:var(--ink)}.panel{border-top:1px solid var(--line);padding:18px 0}.panel h3{font:700 22px "Noto Serif TC",serif;margin:8px 0 16px}.day{border-top:1px solid var(--line);padding:24px 0}.day-head{display:grid;grid-template-columns:130px 1fr;gap:16px}.day-num{color:var(--orange2);font:700 48px Georgia}.day-label{color:var(--muted);letter-spacing:.16em;font-size:12px}.stops{margin:10px 0 0 145px;border-left:1px dashed var(--line);padding-left:18px}.stop{padding:0 0 18px;position:relative}.stop:before{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:var(--orange);left:-24px;top:5px}.stop.airport:before{background:var(--ink)}.stop h4{font:700 20px "Noto Serif TC",serif;margin:0 0 5px}.stop p{margin:4px 0;color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.muted{color:var(--muted)}.tag{display:inline-block;border:1px solid var(--line);padding:4px 8px;color:var(--muted);font-size:12px;margin:3px}.dashed{border:1px dashed var(--muted);padding:36px;text-align:center;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.hotel{display:grid;grid-template-columns:42% 1fr;gap:18px;padding:20px 0;border-top:1px dashed var(--line)}.hotel:nth-child(even){direction:rtl}.hotel:nth-child(even)>*{direction:ltr}.photo{background:var(--paper2);min-height:210px;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line);text-align:center;padding:10px}.hotel-photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;align-content:start}.hotel-photo-grid a{display:block;min-width:0}.hotel-photo-grid img{display:block;width:100%;height:150px;object-fit:cover;border:1px solid var(--line)}.hotel-photo-hint{font-size:13px;color:var(--muted);margin-top:6px}.hotel h3{font:700 24px "Noto Serif TC",serif;margin:0 0 10px}.price{font:700 30px Georgia}.chip{border:1px dashed var(--muted);padding:7px 10px;display:inline-block;margin:4px 4px 4px 0;color:var(--muted)}.summary{font:700 56px Georgia;margin:6px 0}.notice{border-left:3px solid var(--gold);padding:10px 16px;color:var(--gold);margin:18px 0}.table{width:100%;border-collapse:collapse;margin:15px 0}.table th,.table td{text-align:left;padding:13px 10px;border-bottom:1px dashed var(--line)}.table th{border-bottom:1px solid var(--ink);color:var(--muted)}.empty{border:1px dashed var(--muted);padding:38px;text-align:center;color:var(--muted);margin:16px 0}.modal-back{display:none;position:fixed;inset:0;background:#21170c99;z-index:10;align-items:center;justify-content:center;padding:18px}.modal-back.show{display:flex}.modal{background:var(--paper);border:1px solid var(--ink);width:min(760px,100%);max-height:92vh;overflow:auto;padding:24px}.modal h2{font:700 28px "Noto Serif TC",serif;margin:0 0 18px}.modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}.item-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding:12px 0}.flight-card{border:1px solid var(--ink);background:var(--white);padding:18px;margin:12px 0}.flight-card h3{font:700 23px Georgia;margin:0 0 12px}.footer{border-top:3px double var(--ink);padding:20px 0;color:var(--muted);margin-top:40px}.hidden{display:none!important}
 .hotel-photo-preview{display:block;max-width:220px;max-height:150px;object-fit:cover;border:1px solid var(--line);margin-top:10px;background:var(--paper2)}
 .hotel-tag-picker{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
 .hotel-tag-picker button{border:1px solid var(--line);background:var(--white);padding:9px 13px;border-radius:0}
@@ -131,7 +131,18 @@ const invitesRef=()=>tripRef().collection('invites');
 const votesRef=()=>tripRef().collection('hotelVotes');
 function updateSyncStatus(message){const el=document.getElementById('authStatus');if(el)el.textContent=message}
 function cloneState(x){return JSON.parse(JSON.stringify(x))}
-function normalizeState(x){const base=cloneState(defaultState);const merged={...base,...(x||{})};['places','days','hotels','tickets','flights','bookings','expenses','checklist'].forEach(k=>{if(!Array.isArray(merged[k]))merged[k]=base[k]});return merged}
+function normalizeState(x){
+ const base=cloneState(defaultState),merged={...base,...(x||{})};
+ ['places','days','hotels','tickets','flights','bookings','expenses','checklist'].forEach(k=>{if(!Array.isArray(merged[k]))merged[k]=base[k]});
+ merged.hotels=merged.hotels.map(h=>{
+  const oldPhoto=typeof h.photoData==='string'?h.photoData:'';
+  const photoUrls=Array.isArray(h.photoUrls)?h.photoUrls.filter(u=>typeof u==='string'):((oldPhoto&&!oldPhoto.startsWith('data:image/'))?[oldPhoto]:[]);
+  const clean={...h,photoUrls:[...new Set(photoUrls)].slice(0,8)};
+  delete clean.photoData;delete clean.photoName;
+  return clean;
+ });
+ return merged;
+}
 function showAuthGate(title,text,error=''){document.getElementById('authGateTitle').textContent=title;document.getElementById('authGateText').textContent=text;document.getElementById('authGateError').textContent=error;document.getElementById('authGate').classList.remove('hidden');document.getElementById('gateSignOutBtn').classList.toggle('hidden',!currentUser);document.getElementById('googleSignInBtn').classList.toggle('hidden',!!currentUser);document.getElementById('redeemInviteBtn').disabled=!currentUser}
 function hideAuthGate(){document.getElementById('authGate').classList.add('hidden')}
 function isOwner(){return currentRole==='owner'}
@@ -210,6 +221,30 @@ function renderPlaces(){let el=document.getElementById('places');el.innerHTML=st
 function moveDayStop(dayIndex,stopIndex,delta){let a=state.days[dayIndex].stops;let next=stopIndex+delta;if(next<0||next>=a.length)return;[a[stopIndex],a[next]]=[a[next],a[stopIndex]];save()}
 function removeDayStop(dayIndex,id){state.days[dayIndex].stops=state.days[dayIndex].stops.filter(x=>x!==id);save()}
 
+function normalizeHotelPhotoUrl(raw){
+ const text=(raw||'').trim();if(!text)return '';
+ try{
+  const u=new URL(text);if(!['http:','https:'].includes(u.protocol))return '';
+  if(u.hostname==='drive.google.com'||u.hostname==='www.drive.google.com'){
+   const parts=u.pathname.split('/');let id=u.searchParams.get('id')||(parts.includes('d')?parts[parts.indexOf('d')+1]:'');
+   if(id)return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1200';
+  }
+  return u.href;
+ }catch{return ''}
+}
+function parseHotelPhotoUrls(text){
+ const lines=(text||'').split(String.fromCharCode(10)).map(x=>x.trim()).filter(Boolean);
+ const urls=[...new Set(lines.map(normalizeHotelPhotoUrl).filter(Boolean))];
+ return {urls,invalid:lines.length-urls.length};
+}
+function hotelPhotoGallery(urls,name){
+ const safe=(Array.isArray(urls)?urls:[]).map(normalizeHotelPhotoUrl).filter(Boolean).slice(0,8);
+ if(!safe.length)return '飯店照片網址尚未新增';
+ return `<div class="hotel-photo-grid">${safe.map((u,i)=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(name)} 照片 ${i+1}" loading="lazy" onerror="this.style.display='none'"></a>`).join('')}</div>`;
+}
+function hotelPhotoUrlField(urls=[]){
+ return `<div class="field"><label>飯店照片網址（每行一張，可貼多張）</label><textarea id="hphotoUrls" rows="4" placeholder="https://...">${esc((urls||[]).join(String.fromCharCode(10)))}</textarea><small class="muted">支援一般圖片網址及 Google Drive 分享連結。Drive 檔案請先設為「知道連結的任何人都可以檢視」。每間飯店最多 8 張。照片本身不會上傳 Firestore，只同步網址。</small></div>`;
+}
 function renderHotels(){
  const filters=['大家推薦','評價高','房間比較大','很安靜','離景點近','景觀好','乾淨／較新','CP值高','有早餐','有泳池'];
  document.getElementById('hotelFilters').innerHTML=filters.map(t=>`<span class="chip">${t} ${state.hotels.filter(h=>(h.tags||[]).includes(t)).length}</span>`).join('');
@@ -224,7 +259,7 @@ function renderHotels(){
    const voteSummary=votes.map(v=>`${esc(v.displayName||'成員')}：${voteText[v.choice]||'尚未投票'}${v.note?'（'+esc(v.note)+'）':''}`).join(' ・ ')||'尚無成員投票';
    const voteControls=isMember()?`<div class="vote-row"><button class="${own?.choice==='like'?'selected':''}" onclick="submitHotelVote('${esc(h.id)}','like')">❤️ 喜歡</button><button class="${own?.choice==='neutral'?'selected':''}" onclick="submitHotelVote('${esc(h.id)}','neutral')">🤔 普通</button><button class="${own?.choice==='dislike'?'selected':''}" onclick="submitHotelVote('${esc(h.id)}','dislike')">👎 不喜歡</button><button onclick="commentHotel('${esc(h.id)}')">補充意見</button></div>`:'';
    const ownerControls=isOwner()?`<button onclick="chooseHotel('${esc(h.id)}')">${h.choice?'已選定':'正式選這間'}</button><button onclick="editHotel('${esc(h.id)}')">改一下</button>`:'';
-   return `<article class="hotel"><div class="photo">${h.photoData?`<img src="${h.photoData}" alt="${esc(h.name)}" style="width:100%;height:100%;max-height:260px;object-fit:cover">`:esc(h.photoName||'飯店照片／截圖')}</div><div><h3>${esc(h.name)}</h3><div class="price">${esc(h.currency||'TWD')} ${Number(h.price||0).toLocaleString()}</div><p class="muted">${h.nights||0} 晚估算：${money(convert(h.price,h.currency)*(h.nights||0))}</p><p>${esc(h.rating||'')}　${esc(h.location||'')}</p>${(h.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}<p>${esc(h.note||'')}</p><div class="actions">${h.booking?`<button onclick="window.open('${esc(h.booking)}','_blank')">看訂房頁面</button>`:''}<button onclick="window.open('${esc(mapLink)}','_blank')">地圖</button>${ownerControls}</div>${voteControls}<p class="vote-summary">成員意見：${voteSummary}</p></div></article>`;
+   return `<article class="hotel"><div class="photo">${hotelPhotoGallery(h.photoUrls||[],h.name)}</div><div><h3>${esc(h.name)}</h3><div class="price">${esc(h.currency||'TWD')} ${Number(h.price||0).toLocaleString()}</div><p class="muted">${h.nights||0} 晚估算：${money(convert(h.price,h.currency)*(h.nights||0))}</p><p>${esc(h.rating||'')}　${esc(h.location||'')}</p>${(h.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}<p>${esc(h.note||'')}</p><div class="actions">${h.booking?`<button onclick="window.open('${esc(h.booking)}','_blank')">看訂房頁面</button>`:''}<button onclick="window.open('${esc(mapLink)}','_blank')">地圖</button>${ownerControls}</div>${voteControls}<p class="vote-summary">成員意見：${voteSummary}</p></div></article>`;
   }).join('');
   return `<div class="section-head"><h2>${city}</h2><span class="tag">${hs.length} 間候選</span></div>${cards}`;
  }).join('');
@@ -275,52 +310,11 @@ function hotelTagPicker(selected=[]){
 }
 function toggleHotelTag(button){button.classList.toggle('selected')}
 function selectedHotelTags(){return [...document.querySelectorAll('[data-hotel-tag].selected')].map(b=>b.dataset.hotelTag)}
-function photoPreviewMarkup(photoData){
- return photoData?`<img id="hphotoPreview" class="hotel-photo-preview" src="${photoData}" alt="飯店照片預覽">`:`<img id="hphotoPreview" class="hotel-photo-preview hidden" alt="飯店照片預覽">`;
-}
-function wireHotelPhoto(existing=''){
- const input=document.getElementById('hphoto');
- if(!input)return;
- input.addEventListener('change',async()=>{
-  const file=input.files?.[0]; if(!file)return;
-  if(!file.type.startsWith('image/')){alert('請選擇 JPG、PNG 或 WebP 圖片。');input.value='';return}
-  try{
-   const data=await compressHotelImage(file);
-   const target=document.getElementById('hphotoPreview');
-   target.src=data;target.classList.remove('hidden');
-   target.dataset.photoData=data;
-   const status=document.getElementById('hphotoStatus');
-   if(status)status.textContent=`已選擇照片（壓縮後約 ${Math.round(data.length*0.75/1024)} KB），儲存後會同步給旅伴。`;target.dataset.photoRemoved='false';
-  }catch(err){console.error(err);alert('照片讀取失敗，請換一張圖片再試。')}
- });
- const preview=document.getElementById('hphotoPreview');
- if(preview&&existing)preview.dataset.photoData=existing;
-}
-function compressHotelImage(file){
- return new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-  reader.onerror=reject;
-  reader.onload=()=>{
-   const img=new Image();
-   img.onerror=reject;
-   img.onload=()=>{
-    const max=1000,scale=Math.min(1,max/Math.max(img.width,img.height));
-    const canvas=document.createElement('canvas');
-    canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
-    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    let quality=.76,data=canvas.toDataURL('image/jpeg',quality);
-    while(data.length>150000&&quality>.34){quality-=.06;data=canvas.toDataURL('image/jpeg',quality)}
-    if(data.length>180000){reject(new Error('photo too large'));return}
-    resolve(data);
-   };
-   img.src=reader.result;
-  };
-  reader.readAsDataURL(file);
- });
-}
-function hotelPhotoData(){
- const preview=document.getElementById('hphotoPreview');
- return preview && !preview.classList.contains('hidden') ? (preview.dataset.photoData || preview.src || '') : '';
+function getHotelPhotoUrls(){
+ const parsed=parseHotelPhotoUrls(val('hphotoUrls'));
+ if(parsed.invalid){alert('有 '+parsed.invalid+' 個網址格式不正確，請確認每行都是 http:// 或 https:// 開頭的網址。');return null}
+ if(parsed.urls.length>8){alert('每間飯店最多可放 8 張照片，請刪除多餘網址。');return null}
+ return parsed.urls;
 }
 function openHotelModal(){
  openModal('新增飯店',`<div class="field"><label>位在哪個據點</label><select id="hcity">${['安曼','死海','佩特拉（瓦迪穆薩）','瓦地倫','亞喀巴'].map(x=>`<option>${x}</option>`).join('')}</select></div>
@@ -332,15 +326,14 @@ function openHotelModal(){
  <div class="field"><label>位置重點</label><input id="hlocation" placeholder="例：離入口 5 分鐘"></div>
  <div class="field"><label>飯店重點（可複選）</label>${hotelTagPicker()}<input id="hcustomTags" placeholder="其他重點，用逗號分隔（選填）"></div>
  <div class="field"><label>補充說明／優缺點</label><textarea id="hnote"></textarea></div>
- <div class="field"><label>照片（可從手機或電腦選取）</label><input id="hphoto" type="file" accept="image/*">${photoPreviewMarkup('')}<div id="hphotoStatus" class="photo-hint">照片會自動縮小後儲存到旅行資料，並同步給已加入的成員。</div></div>`,
- async()=>{
-  if(!val('hname')){alert('請先輸入飯店名稱。');return}
+ ${hotelPhotoUrlField([])}`,
+ ()=>{
+  if(!val('hname').trim()){alert('請先輸入飯店名稱。');return}
+  const photoUrls=getHotelPhotoUrls();if(photoUrls===null)return;
   const tags=[...selectedHotelTags(),...val('hcustomTags').split(',').map(x=>x.trim()).filter(Boolean)];
-  const photoData=hotelPhotoData();
-  state.hotels.push({id:Date.now().toString(),city:val('hcity'),name:val('hname'),price:+val('hprice'),currency:val('hcurrency'),nights:+val('hnights'),rating:val('hrating'),booking:val('hbooking'),map:val('hmap'),location:val('hlocation'),tags:[...new Set(tags)],note:val('hnote'),photoData,photoName:photoData?'已附照片':''});
+  state.hotels.push({id:Date.now().toString(),city:val('hcity'),name:val('hname').trim(),price:+val('hprice'),currency:val('hcurrency'),nights:+val('hnights'),rating:val('hrating'),booking:val('hbooking'),map:val('hmap'),location:val('hlocation'),tags:[...new Set(tags)],note:val('hnote'),photoUrls});
   save();closeModal();
  });
- wireHotelPhoto();
 }
 function editHotel(id){
  let h=state.hotels.find(x=>x.id===id);if(!h)return;
@@ -352,17 +345,15 @@ function editHotel(id){
  <div class="field"><label>位置重點</label><input id="hlocation" value="${esc(h.location||'')}"></div>
  <div class="field"><label>飯店重點（可複選）</label>${hotelTagPicker(h.tags||[])}<input id="hcustomTags" placeholder="其他重點，用逗號分隔（選填）" value="${esc((h.tags||[]).filter(t=>!HOTEL_TAG_OPTIONS.includes(t)).join(','))}"></div>
  <div class="field"><label>補充說明／優缺點</label><textarea id="hnote">${esc(h.note||'')}</textarea></div>
- <div class="field"><label>照片（可更換）</label><input id="hphoto" type="file" accept="image/*">${photoPreviewMarkup(h.photoData||'')}<div id="hphotoStatus" class="photo-hint">${h.photoData?'已保存照片；選擇新照片即可更換。':'尚未附照片。'}</div><button type="button" onclick="clearHotelPhoto()">移除照片</button></div>`,
- async()=>{
-  if(!val('hname')){alert('請先輸入飯店名稱。');return}
-  const preview=document.getElementById('hphotoPreview');
-  const photoData=preview?.dataset.photoRemoved==='true'?'':(preview?.dataset.photoData || h.photoData || '');
-  h.city=val('hcity');h.name=val('hname');h.price=+val('hprice');h.nights=+val('hnights');h.currency=val('hcurrency');h.rating=val('hrating');h.booking=val('hbooking');h.map=val('hmap');h.location=val('hlocation');h.tags=[...new Set([...selectedHotelTags(),...val('hcustomTags').split(',').map(x=>x.trim()).filter(Boolean)])];h.note=val('hnote');h.photoData=photoData;h.photoName=photoData?'已附照片':'';
+ ${hotelPhotoUrlField(h.photoUrls||[])}`,
+ ()=>{
+  if(!val('hname').trim()){alert('請先輸入飯店名稱。');return}
+  const photoUrls=getHotelPhotoUrls();if(photoUrls===null)return;
+  h.city=val('hcity');h.name=val('hname').trim();h.price=+val('hprice');h.nights=+val('hnights');h.currency=val('hcurrency');h.rating=val('hrating');h.booking=val('hbooking');h.map=val('hmap');h.location=val('hlocation');h.tags=[...new Set([...selectedHotelTags(),...val('hcustomTags').split(',').map(x=>x.trim()).filter(Boolean)])];h.note=val('hnote');h.photoUrls=photoUrls;
+  delete h.photoData;delete h.photoName;
   save();closeModal();
  });
- wireHotelPhoto(h.photoData||'');
 }
-function clearHotelPhoto(){const p=document.getElementById('hphotoPreview');if(p){p.src='';p.dataset.photoData='';p.dataset.photoRemoved='true';p.classList.add('hidden')}const s=document.getElementById('hphotoStatus');if(s)s.textContent='已移除照片。'}
 function chooseHotel(id){state.hotels.forEach(h=>{if(h.id===id)h.choice=true;else if(h.city===state.hotels.find(x=>x.id===id)?.city)h.choice=false});save()}
 function commentHotel(id){let h=state.hotels.find(x=>x.id===id);let c=prompt('留下給這間飯店的留言',h.comment||'');if(c!==null){h.comment=c;save()}}
 function openTicketModal(){openModal('新增門票',`<div class="field"><label>景點／票券名稱</label><input id="tname"></div><div class="grid2"><div class="field"><label>使用日期</label><select id="tday"><option>尚未指派</option>${state.days.map((d,i)=>`<option>Day ${i+1} · ${d.date}</option>`).join('')}</select></div><div class="field"><label>狀態</label><select id="tstatus"><option>已購買</option><option>待購買</option><option>免費／免預約</option></select></div></div><div class="grid2"><div class="field"><label>價格</label><input id="tprice" type="number"></div><div class="field"><label>幣別</label><select id="tcurrency"><option>JOD</option><option>TWD</option><option>GBP</option><option>USD</option></select></div></div><div class="field"><label>購買網址／備註</label><textarea id="tnote"></textarea></div><div class="field"><label>附件連結（可先放雲端檔案網址）</label><input id="tfile"></div>`,()=>{state.tickets.push({name:val('tname'),day:val('tday'),status:val('tstatus'),price:+val('tprice'),currency:val('tcurrency'),note:val('tnote'),file:val('tfile')});save();closeModal()})}
@@ -387,7 +378,7 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));if(b.dataset.page==='route'&&jordanMap)setTimeout(()=>jordanMap.invalidateSize(),120)}));
 document.getElementById('currency').addEventListener('change',e=>{state.currency=e.target.value;save()});
 
-document.getElementById('settingsBtn').onclick=()=>openModal('使用說明',`<p>使用 Google 帳號登入。只有持有有效邀請連結的成員可以加入這趟旅行。</p><p>管理員可以編輯旅行資料及發出邀請；受邀成員可以查看資料及提交自己的飯店投票。</p><p>資料會同步到 Firebase。仍建議定期使用「下載資料備份」保留一份離線備份。請勿輸入護照號碼、門鎖密碼等高度敏感資料。</p>`,closeModal);
+document.getElementById('settingsBtn').onclick=()=>openModal('使用說明',`<p>使用 Google 帳號登入。只有持有有效邀請連結的成員可以加入這趟旅行。</p><p>管理員可以編輯旅行資料及發出邀請；受邀成員可以查看資料及提交自己的飯店投票。</p><p>資料會同步到 Firebase。飯店照片請貼圖片網址（每行一張），不會上傳圖片檔本身；Google Drive 請設定為「知道連結的任何人都可以檢視」。仍建議定期使用「下載資料備份」保留一份離線備份。請勿輸入護照號碼、門鎖密碼等高度敏感資料。</p>`,closeModal);
 
 function friendlyAuthError(err){
  const map={'auth/popup-closed-by-user':'你已關閉 Google 登入視窗。','auth/unauthorized-domain':'此網站網域尚未加入 Firebase Authentication 的授權網域。','permission-denied':'Firestore 權限規則拒絕了這項操作。','unavailable':'目前無法連線到 Firebase，請檢查網路。'};
@@ -488,8 +479,14 @@ async function enterTrip(user){
   if(!doc.exists){updateSyncStatus('找不到旅行資料');return}
   const data=doc.data();
   if(data.state){
+   const hadInlineHotelPhotos=Array.isArray(data.state.hotels)&&data.state.hotels.some(h=>typeof h.photoData==='string'&&h.photoData.startsWith('data:image/'));
    isApplyingRemote=true;state=normalizeState(data.state);lastRemoteState=cloneState(state);render();isApplyingRemote=false;
-   updateSyncStatus('已同步 · '+(isOwner()?'管理員':'檢視／投票者'));
+   if(hadInlineHotelPhotos&&isOwner()){
+    updateSyncStatus('正在清理舊版內嵌照片…');
+    setTimeout(()=>save(),0);
+   }else{
+    updateSyncStatus('已同步 · '+(isOwner()?'管理員':'檢視／投票者'));
+   }
   }
  },err=>{console.error(err);updateSyncStatus('讀取失敗：'+friendlyAuthError(err))});
  votesUnsub=votesRef().onSnapshot(snap=>{
@@ -512,7 +509,7 @@ function initFirebaseApp(){
  }catch(err){console.error(err);showAuthGate('Firebase 設定尚未完成','網站已載入，但 Firebase 初始化失敗。請檢查 firebase-config.js。',err.message)}
 }
 document.getElementById('currency').addEventListener('change',e=>{state.currency=e.target.value;if(isOwner())save();else render()});
-document.getElementById('settingsBtn').onclick=()=>openModal('使用說明',`<p>使用 Google 帳號登入。只有持有有效邀請連結的成員可以加入這趟旅行。</p><p>管理員可以編輯旅行資料及發出邀請；受邀成員可以查看資料及提交自己的飯店投票。</p><p>資料會同步到 Firebase。仍建議定期使用「下載資料備份」保留一份離線備份。請勿輸入護照號碼、門鎖密碼等高度敏感資料。</p>`,closeModal);
+document.getElementById('settingsBtn').onclick=()=>openModal('使用說明',`<p>使用 Google 帳號登入。只有持有有效邀請連結的成員可以加入這趟旅行。</p><p>管理員可以編輯旅行資料及發出邀請；受邀成員可以查看資料及提交自己的飯店投票。</p><p>資料會同步到 Firebase。飯店照片請貼圖片網址（每行一張），不會上傳圖片檔本身；Google Drive 請設定為「知道連結的任何人都可以檢視」。仍建議定期使用「下載資料備份」保留一份離線備份。請勿輸入護照號碼、門鎖密碼等高度敏感資料。</p>`,closeModal);
 render();
 initFirebaseApp();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));
