@@ -1,55 +1,26 @@
-# Jordan Trip Planner v5 — Firebase collaboration build
+# 約旦自駕旅行手札
 
-## Included files
-- `index.html`: existing v4.3 planner UI with Google sign-in, role-aware UI, cloud state sync and hotel voting.
-- `firebase-config.js`: public Firebase Web App config for `jordan-98dfe`.
-- `firestore.rules`: paste into Firebase Console → Firestore Database → Rules, then Publish.
-- `manifest.webmanifest`
-- `service-worker.js`
-- `README.md`
+## 本次更新（飯店照片與標籤）
 
-## Existing Firebase project
-This build reuses the existing Firebase project `jordan-98dfe` and its registered Web App. It does not create a new Firebase project or require Firebase Hosting.
+- 新增飯店時可從手機或電腦選擇照片。
+- 照片會自動縮小並壓縮成 JPEG，再存入旅行資料；登入同一趟旅行的成員會透過 Firestore 同步看到照片。
+- 可在飯店卡片看到照片；編輯飯店時可保留、更換或移除照片。
+- 飯店重點改為可複選標籤：房間比較大、CP值高、離景點近、大家推薦、比較便宜、景觀好、有泳池、交通方便、乾淨／較新、很安靜、評價高、有電梯、含早餐、免費取消、有停車位。
+- 仍可在「其他重點」輸入自訂標籤。
+- Service Worker 快取版本已更新，讓 GitHub Pages 部署後能取得新版頁面。
 
-## Before deploying
-1. From the currently published v4.3 site, use “下載資料備份” and keep the JSON file safe. The old site is session-only; its in-memory edits will not automatically migrate.
-2. In Firebase Console → Firestore Database → Rules, replace the old email allow-list rules with the contents of `firestore.rules`, then Publish.
-3. Confirm Authentication → Sign-in method → Google is enabled.
-4. Confirm Authentication → Settings → Authorized domains includes `a0815806.github.io`.
-5. Keep the Firebase project on Spark. Do not upgrade to Blaze for this build.
+## 更新到 GitHub Pages
 
-## GitHub Pages deployment
-Upload all five runtime/site files (`index.html`, `firebase-config.js`, `manifest.webmanifest`, `service-worker.js`, `README.md`) to the repository root on `main`. `firestore.rules` is a separate Firebase Console file; it does not need to be uploaded to GitHub for the app to run, but keep it with your project backup.
+1. 解壓縮本 ZIP。
+2. 將資料夾內的檔案上傳到 GitHub repository 的網站根目錄，選擇覆蓋同名檔案。
+3. `firebase-config.js` 和 `firestore.rules` 保留原樣即可；本次沒有更改 Firebase 登入、邀請碼或資料庫規則。
+4. 等 GitHub Pages 部署完成後，重新整理網站。若仍看到舊版，請用 Chrome 無痕視窗開啟，或清除該網站快取後再試。
 
-## Roles and behavior
-- Owner account is identified by the verified email `a0815806@gmail.com`.
-- Any Google account can sign in, but non-owner users need an unused invitation URL.
-- Invitations can be shared as a URL or entered manually as a code. They expire after 7 days and are single-use. They are redeemed in a Firestore transaction; the raw token is not stored in Firestore (only its SHA-256 hash is used as the document ID).
-- Invited members are `viewer`: they can read the trip and submit/update only their own hotel vote; they cannot edit trip state.
-- Owner can edit trip state, create invites, and confirm a hotel.
-- Hotel votes are stored separately in `hotelVotes` documents.
+## 照片與 Firestore 容量
 
-## Important limitations
-- The trip planner state is stored in one Firestore document (`trips/jordan-2027`). Firestore documents have a 1 MiB maximum. The app warns before saving if the serialized state exceeds 850 KB. Use image URLs where possible; local images are compressed before being embedded.
-- Firebase Storage uploads are not implemented. Attachments remain URL fields / JSON export only.
-- Do not store passport numbers, door codes, payment card details, or other highly sensitive secrets.
-- Firebase Spark has quotas and service limits. This app does not auto-upgrade the project; if quota is exceeded, writes/reads may be throttled or denied until quota resets.
-- This package has not been authenticated against your live Firebase project from this environment. The local code and rules require a live-console setup and real account testing before treating production access as verified.
+照片會在瀏覽器端縮小，單張控制在約 120 KB 左右。旅行資料仍有 Firestore 單文件容量保護；若照片累積太多導致同步失敗，請移除部分照片或改用較小圖片。建議只放每間飯店 1 張代表照片，不要上傳原始高解析度相簿。
 
-## Suggested acceptance tests
-1. Owner Google login creates the trip document and owner membership if this is the first run.
-2. Owner creates an invite; raw invite URL is copied and expires in 7 days.
-3. A second Google account redeems the invite once and receives viewer membership.
-4. The second account can read the trip and vote for a hotel.
-5. The second account cannot modify the trip document, member roles, invites, or another member's vote.
-6. A second redemption attempt fails.
-7. A signed-in user without an invite cannot read trip data.
-8. Both devices show the same state and hotel votes after snapshots update.
+## 重要提醒
 
-
-## Map-link compatibility fix
-Daily place-map, daily Google route, and place-library map links use standard anchor navigation rather than JavaScript popup windows. The two-point distance route navigates in the current tab to avoid popup blockers.
-
-
-## Daily Google Maps driving route (v6)
-The daily route link reads the selected day's `stops` array in its saved order, resolves each stop against the place library, prefers exact latitude/longitude when available, and builds a Google Maps Directions URL with the first stop as origin, the last stop as destination, and all intermediate stops as ordered waypoints. The route link opens in the current tab to avoid popup/new-tab blockers. Google Maps itself may impose waypoint limits depending on device/browser; keep a day to a practical number of stops.
+- 請勿把護照號碼、信用卡資料、門鎖密碼等高度敏感資訊放入旅行手札。
+- 請定期使用網站內的資料備份功能。

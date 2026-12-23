@@ -1,7 +1,7 @@
 // Jordan Trip Planner service worker
 // IMPORTANT: never cache firebase-config.js. It contains the current public
 // Firebase web configuration and must be fetched fresh after a GitHub update.
-const CACHE = 'jordan-planner-shell-v7-firebase-config-network';
+const CACHE = 'jordan-planner-shell-v8-hotel-photos-tags';
 const ASSETS = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {
